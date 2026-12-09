@@ -514,25 +514,48 @@ const box=document.getElementById('content');
 box.innerHTML='<div class="panel"><h3>'+name+'智能选号</h3><p>综合评分系统准备就绪</p><button onclick="generateSmartPicks(\''+name+'\')">生成5组智能号码</button><button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
 }
 function showPickHistory(){
-const box=document.getElementById('content');
-const h=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
-let html='<div class="panel"><h3>智能选号历史记录</h3><p>共保存'+h.length+'次选号记录</p>';
-if(!h.length)html+='<p>暂无历史记录</p>';
-h.forEach((v,i)=>{
-html+='<div class="panel"><h4>'+(i+1)+'、'+v.name+'</h4><p>生成时间：'+v.time+'</p>';
-html+='<button onclick="showPickHistoryDetail('+i+')">查看完整评分详情</button>';
-html+='<button onclick="deletePickHistory('+i+')">删除这条记录</button>';
-v.picks.forEach((x,j)=>{
-html+='<p>第'+(j+1)+'组｜红球：'+x.red.join('、')+'｜蓝球：'+x.blue.join('、')+'｜评分：'+x.total+'/100</p>';
-});
-html+='</div>';
-});
-html+='<button onclick="showPickHistoryStats()">查看历史统计分析</button>';
-html+='<button onclick="clearPickHistory()">清空全部历史记录</button>';
-html+='<button onclick="exportPickHistory()">备份历史记录</button>';
-html+='<button onclick="document.getElementById(\'pickHistoryFile\').click()">恢复历史记录</button><input type="file" id="pickHistoryFile" accept=".json,application/json" style="display:none" onchange="importPickHistory(this)">';
-html+='<button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
-box.innerHTML=html;
+  const box=document.getElementById('content');
+  const h=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
+
+  let html='<div class="panel">'+
+    '<div class="section-kicker">NUMBER HISTORY</div>'+
+    '<h3>智能选号历史记录</h3>'+
+    '<p>共保存 '+h.length+' 次选号记录</p>';
+
+  if(!h.length){
+    html+='<p>暂无历史记录，生成号码后会自动保存在这里。</p>';
+  }
+
+  h.forEach((v,i)=>{
+    html+='<div class="lottery-card">'+
+      '<h3>'+(v.name||'智能选号')+'</h3>'+
+      '<p>生成时间：'+v.time+'</p>';
+
+    (v.picks||[]).forEach((x,j)=>{
+      html+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid #345573">'+
+        '<h4>第 '+(j+1)+' 组</h4>'+
+        '<p>'+(v.name==='大乐透'?'前区号码':'红球')+'</p>'+
+        '<div class="ball-row">'+
+        (x.red||[]).map(n=>'<span class="ball">'+String(n).padStart(2,'0')+'</span>').join('')+
+        '</div>'+
+        '<p>'+(v.name==='大乐透'?'后区号码':'蓝球')+'</p>'+
+        '<div class="ball-row">'+
+        (x.blue||[]).map(n=>'<span class="ball blue">'+String(n).padStart(2,'0')+'</span>').join('')+
+        '</div></div>';
+    });
+
+    html+='<button onclick="deletePickHistory('+i+')">删除这条记录</button>'+
+      '</div>';
+  });
+
+  html+='<button onclick="clearPickHistory()">清空全部历史记录</button>'+
+    '<button onclick="exportPickHistory()">备份历史记录</button>'+
+    '<button onclick="document.getElementById(\'pickHistoryFile\').click()">恢复历史记录</button>'+
+    '<input type="file" id="pickHistoryFile" accept=".json,application/json" style="display:none" onchange="importPickHistory(this)">'+
+    '<button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button>'+
+    '</div>';
+
+  box.innerHTML=html;
 }
 function showPickHistoryStats(){
 const h=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
