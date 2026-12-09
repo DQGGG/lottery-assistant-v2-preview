@@ -77,6 +77,9 @@ data.forEach(d=>{
 (Array.isArray(d.blue)?d.blue:[d.blue]).forEach(n=>blue[n]=(blue[n]||0)+1);
 });
 const recent=data.slice(0,30);
+const oddCount=recent.reduce((s,d)=>s+(d.red||[]).filter(n=>n%2===1).length,0);
+const evenCount=recent.reduce((s,d)=>s+(d.red||[]).filter(n=>n%2===0).length,0);
+const parityHtml='<h4>红球近30期奇偶比例</h4><p>奇数：'+oddCount+'个（'+(oddCount+evenCount?Math.round(oddCount/(oddCount+evenCount)*100):0)+'%）</p><p>偶数：'+evenCount+'个（'+(oddCount+evenCount?Math.round(evenCount/(oddCount+evenCount)*100):0)+'%）</p>';
 const recentRed={};
 for(let n=1;n<=redMax;n++)recentRed[n]=0;
 recent.forEach(d=>(d.red||[]).forEach(n=>recentRed[n]++));
@@ -101,12 +104,13 @@ const blueMissTop=Object.entries(blueMiss).sort((a,b)=>b[1]-a[1]).slice(0,5);
 const fmtMiss=a=>a.map(x=>x[0]+'号('+x[1]+'期)').join('、');
 const missHtml='<h4>红球当前遗漏 TOP10</h4><p>'+fmtMiss(redMissTop)+'</p><h4>蓝球当前遗漏 TOP5</h4><p>'+fmtMiss(blueMissTop)+'</p>';
 const fullTrendHtml=trendHtml+blueTrendHtml;
+const fullAnalysisHtml=fullTrendHtml+parityHtml;
 const rank=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
 const hot=rank(red).slice(0,10);
 const cold=rank(red).slice(-10).reverse();
 const blueHot=rank(blue).slice(0,5);
 const fmt=a=>a.map(x=>x[0]+'号('+x[1]+'次)').join('、');
-box.innerHTML='<div class="panel"><h3>'+name+'历史数据分析</h3><p>统计期数：'+data.length+'期</p><p>最新期号：'+p.latestIssue+'</p><h4>红球热号 TOP10</h4><p>'+fmt(hot)+'</p><h4>红球冷号 TOP10</h4><p>'+fmt(cold)+'</p><h4>蓝球热号 TOP5</h4><p>'+fmt(blueHot)+'</p>'+missHtml+fullTrendHtml+'<button onclick="analyzeLottery(\''+name+'\')">重新统计</button> <button onclick="go(\'分析\',document.querySelectorAll(\'nav button\')[2])">返回分析中心</button></div>';
+box.innerHTML='<div class="panel"><h3>'+name+'历史数据分析</h3><p>统计期数：'+data.length+'期</p><p>最新期号：'+p.latestIssue+'</p><h4>红球热号 TOP10</h4><p>'+fmt(hot)+'</p><h4>红球冷号 TOP10</h4><p>'+fmt(cold)+'</p><h4>蓝球热号 TOP5</h4><p>'+fmt(blueHot)+'</p>'+missHtml+fullAnalysisHtml+'<button onclick="analyzeLottery(\''+name+'\')">重新统计</button> <button onclick="go(\'分析\',document.querySelectorAll(\'nav button\')[2])">返回分析中心</button></div>';
 }catch(e){
 box.innerHTML='<div class="panel"><h3>'+name+'数据分析</h3><p>'+e.message+'</p><button onclick="analyzeLottery(\''+name+'\')">重试</button></div>';
 }
