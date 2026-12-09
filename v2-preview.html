@@ -252,6 +252,9 @@ html+='<button onclick="checkAllPurchases()">自动核对中奖结果</button>';
 html+='<p>累计购买记录：'+h.length+'笔</p>';
 html+='<p>累计投注金额：'+total.toFixed(2)+'元</p>';
 html+='<button onclick="showAddPurchase()">新增购买记录</button>';
+html+='<button onclick="exportPurchaseHistory()">备份购买记录</button> ';
+html+='<button onclick="document.getElementById(\'purchaseFile\').click()">恢复购买记录</button>';
+html+='<input type="file" id="purchaseFile" accept=".json,application/json" style="display:none" onchange="importPurchaseHistory(this)">';
 html+='<h4>购买记录</h4>';
 if(!h.length)html+='<p>暂无购买记录</p>';
 h.forEach((x,i)=>{
@@ -346,6 +349,32 @@ function clearPickHistory(){
 if(!confirm('确定清空全部选号历史记录吗？此操作不可恢复！'))return;
 localStorage.removeItem('smartPickHistory');
 showPickHistory();
+}
+function exportPurchaseHistory(){
+const h=localStorage.getItem('purchaseHistory')||'[]';
+const blob=new Blob([h],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='彩票助手购买记录备份.json';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+function importPurchaseHistory(input){
+const file=input.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=function(){
+try{
+const h=JSON.parse(reader.result);
+if(!Array.isArray(h))throw Error('备份文件格式不正确');
+if(!confirm('恢复备份将覆盖当前全部购买记录，确定继续吗？'))return;
+localStorage.setItem('purchaseHistory',JSON.stringify(h));
+alert('购买记录恢复成功！');
+showPurchaseManager();
+}catch(e){alert('恢复失败：'+e.message);}
+input.value='';
+};
+reader.readAsText(file);
 }
 function exportPickHistory(){
 const h=localStorage.getItem('smartPickHistory')||'[]';
