@@ -87,6 +87,8 @@ html+='<p>第'+(j+1)+'组｜红球：'+x.red.join('、')+'｜蓝球：'+x.blue.j
 html+='</div>';
 });
 html+='<button onclick="clearPickHistory()">清空全部历史记录</button>';
+html+='<button onclick="exportPickHistory()">备份历史记录</button>';
+html+='<button onclick="document.getElementById(\'pickHistoryFile\').click()">恢复历史记录</button><input type="file" id="pickHistoryFile" accept=".json,application/json" style="display:none" onchange="importPickHistory(this)">';
 html+='<button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
 box.innerHTML=html;
 }
@@ -121,6 +123,31 @@ function clearPickHistory(){
 if(!confirm('确定清空全部选号历史记录吗？此操作不可恢复！'))return;
 localStorage.removeItem('smartPickHistory');
 showPickHistory();
+}
+function exportPickHistory(){
+const h=localStorage.getItem('smartPickHistory')||'[]';
+const blob=new Blob([h],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='彩票助手历史记录备份.json';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+function importPickHistory(input){
+const file=input.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=function(){
+try{
+const h=JSON.parse(reader.result);
+if(!Array.isArray(h))throw Error('备份文件格式不正确');
+if(!confirm('恢复备份将覆盖当前全部历史记录，确定继续吗？'))return;
+localStorage.setItem('smartPickHistory',JSON.stringify(h));
+showPickHistory();
+}catch(e){alert('恢复失败：'+e.message);}
+input.value='';
+};
+reader.readAsText(file);
 }
 async function generateSmartPicks(name){
 const box=document.getElementById('content');
