@@ -137,7 +137,7 @@ return;
 }
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
 if(!h[index])return alert('没有找到这条购买记录');
-h[index]={...h[index],name,issue,numbers,amount,drawStatus:document.getElementById('drawStatus').value,winStatus:document.getElementById('winStatus').value,prizeAmount:Number(document.getElementById('prizeAmount').value)||0};
+h[index]={...h[index],name,issue,numbers,amount,drawStatus:'待开奖',winStatus:'待确认',prizeLevel:'待开奖',prizeAmount:0};
 localStorage.setItem('purchaseHistory',JSON.stringify(h));
 alert('购买记录修改成功！');
 showPurchaseManager();
