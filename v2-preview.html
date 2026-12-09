@@ -6,16 +6,176 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>彩票助手 2.0</title>
 <style>
+
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:#e8f0fb;font:15px Arial}
-header{padding:20px;background:#102744;color:#f4c66a;font-size:22px;font-weight:bold}
-main{padding:16px;padding-bottom:90px}
-.panel{background:#142b49;border:1px solid #294766;border-radius:14px;padding:18px;margin-bottom:14px}
-h3{color:#f4c66a;margin-top:0}
-nav{position:fixed;bottom:0;left:0;right:0;background:#10233d;display:flex;justify-content:space-around;padding:13px 2px}
-nav button{border:0;background:none;color:#9eb2ca;font-size:13px}
-nav button.active{color:#f4c66a;font-weight:bold}
-button{cursor:pointer}
+:root{color-scheme:dark}
+body{
+  margin:0;
+  background:#071426;
+  color:#e8f0fb;
+  font:15px Arial,"Microsoft YaHei",sans-serif;
+  line-height:1.55;
+}
+header{
+  padding:20px 18px 17px;
+  background:linear-gradient(135deg,#102744,#17395a);
+  color:#f4c66a;
+  font-size:22px;
+  font-weight:bold;
+  box-shadow:0 4px 18px #0004;
+}
+header span{display:inline-block;margin-top:3px}
+main{
+  padding:16px 14px 100px;
+  max-width:760px;
+  margin:0 auto;
+  min-height:70vh;
+}
+.panel{
+  background:linear-gradient(145deg,#142f4e,#102743);
+  border:1px solid #294766;
+  border-radius:18px;
+  padding:17px;
+  margin-bottom:14px;
+  box-shadow:0 8px 22px #0002;
+}
+h3{color:#f4c66a;margin:0 0 10px;font-size:18px}
+h4{color:#f4d28b;margin:14px 0 8px}
+p{
+  margin:8px 0;
+  color:#d4e0ed;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+button{
+  cursor:pointer;
+  border:1px solid #3b5b7b;
+  border-radius:12px;
+  padding:11px 14px;
+  margin:5px 5px 5px 0;
+  background:#21476b;
+  color:#f4f7fb;
+  font-size:14px;
+  font-weight:600;
+  min-height:42px;
+  box-shadow:0 3px 8px #0002;
+}
+button:active{transform:scale(.98);background:#2b5b85}
+input,select{
+  max-width:100%;
+  border:1px solid #45627f;
+  border-radius:10px;
+  padding:10px;
+  background:#0b2038;
+  color:#eef5ff;
+  font-size:15px;
+}
+input:focus,select:focus{outline:2px solid #d9ad55}
+.tile-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+  margin:12px 0;
+}
+.tile{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  width:100%;
+  min-height:112px;
+  margin:0;
+  padding:15px;
+  border:1px solid #385a79;
+  border-radius:16px;
+  background:linear-gradient(145deg,#1c4163,#173452);
+  white-space:normal;
+}
+.tile strong{color:#f4c66a;font-size:16px;margin-bottom:4px}
+.tile span{color:#b8c9dc;font-size:12px;font-weight:400;line-height:1.5}
+.tile .tile-arrow{align-self:flex-end;color:#f4c66a;font-size:18px;margin-top:auto}
+.feature-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  text-align:left;
+  margin:8px 0;
+  padding:13px 14px;
+  background:#173554;
+  border:1px solid #304f6d;
+  border-radius:14px;
+}
+.feature-row strong{display:block;color:#f3f6fb;font-size:14px}
+.feature-row span{display:block;color:#aebfd2;font-size:12px;font-weight:400}
+.feature-icon{
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:#294d6d;
+  color:#f4c66a;
+  font-size:18px;
+  flex:none;
+}
+.feature-arrow{margin-left:auto;color:#9eb2ca;font-size:20px}
+.status-line{display:flex;align-items:center;gap:8px;color:#b9d7c8;font-size:13px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#58c98b;display:inline-block}
+.lottery-card{
+  background:#173554;
+  border:1px solid #345573;
+  border-radius:15px;
+  padding:14px;
+  margin:10px 0;
+}
+.lottery-card h3{margin-bottom:5px}
+.ball-row{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.ball{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:29px;
+  height:29px;
+  border-radius:50%;
+  background:#bd4350;
+  color:white;
+  font-size:12px;
+  font-weight:bold;
+}
+.ball.blue{background:#347ac1}
+.section-kicker{font-size:12px;color:#9eb2ca;letter-spacing:.5px;margin-bottom:5px}
+nav{
+  position:fixed;
+  z-index:10;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#0d223aee;
+  display:flex;
+  justify-content:space-around;
+  padding:9px 3px;
+  border-top:1px solid #294766;
+}
+nav button{
+  border:0;
+  background:transparent;
+  color:#9eb2ca;
+  font-size:12px;
+  font-weight:500;
+  padding:6px 4px;
+  margin:0;
+  min-height:46px;
+  min-width:54px;
+  box-shadow:none;
+  border-radius:10px;
+}
+nav button.active{color:#f4c66a;background:#1c3a58;font-weight:bold}
+@media(max-width:380px){
+  main{padding-left:10px;padding-right:10px}
+  .panel{padding:14px}
+  .tile{padding:12px;min-height:104px}
+}
 </style>
 </head>
 <body>
@@ -45,18 +205,39 @@ button{cursor:pointer}
 <script>
 let currentPage='首页';
 function go(name,btn){
-currentPage=name;
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-btn.classList.add('active');
-let html={
-'首页':'<h3>首页仪表盘</h3><p>双色球与大乐透最新开奖</p><p>历史统计与快捷功能</p>',
-'彩种':'<h3>彩种中心</h3><p>选择要查看的彩种：</p><button onclick="showLottery(\'双色球\')">双色球</button> <button onclick="showLottery(\'大乐透\')">大乐透</button>',
-'分析':'<h3>数据分析</h3><p>选择彩种：</p><button onclick="analyzeLottery(\'双色球\')">双色球分析</button> <button onclick="analyzeLottery(\'大乐透\')">大乐透分析</button>',
-'选号':'<h3>智能选号中心</h3><p>请选择功能：</p><button onclick="startSmartPick(\'双色球\')">双色球智能选号</button> <button onclick="startSmartPick(\'大乐透\')">大乐透智能选号</button> <button onclick="showPickHistory()">智能选号历史记录</button> <button onclick="showSmartPickSettings()">智能选号高级设置</button>',
-'我的':'<h3>个人中心</h3><p>个人功能入口</p><button onclick="showPurchaseManager()">购买管理中心</button><p>系统功能</p><button onclick="if(window.Android){Android.checkUpdate()}else{alert(\'请在彩票助手APP内使用检查更新\')}">检查更新</button>'
-};
-document.getElementById('content').innerHTML='<div class="panel">'+html[name]+'</div>';
-if(name==='首页')loadLotteryData();
+  currentPage=name;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+
+  let html={
+    '首页':'<div class="panel"><h3>彩票助手 2.0</h3><p>欢迎使用智能彩票助手</p><div class="status-line"><i class="status-dot"></i> 数据服务运行中</div><p>最新开奖与数据更新时间将在下方显示。</p></div>',
+
+    '彩种':'<div class="panel"><div class="section-kicker">LOTTERY CENTER</div><h3>彩种中心</h3><p>选择彩种，查看最新开奖详情。</p><div class="tile-grid">'+
+      '<button class="tile" onclick="showLottery(\'双色球\')"><strong>双色球</strong><span>红球 6 个 · 蓝球 1 个</span><span class="tile-arrow">›</span></button>'+
+      '<button class="tile" onclick="showLottery(\'大乐透\')"><strong>大乐透</strong><span>前区 5 个 · 后区 2 个</span><span class="tile-arrow">›</span></button>'+
+      '</div></div>',
+
+    '分析':'<div class="panel"><div class="section-kicker">DATA ANALYSIS</div><h3>数据分析</h3><p>选择彩种，进入专属分析功能。</p><div class="tile-grid">'+
+      '<button class="tile" onclick="analyzeLottery(\'双色球\')"><strong>双色球分析</strong><span>历史数据与号码趋势</span><span class="tile-arrow">›</span></button>'+
+      '<button class="tile" onclick="analyzeLottery(\'大乐透\')"><strong>大乐透分析</strong><span>历史数据与号码趋势</span><span class="tile-arrow">›</span></button>'+
+      '</div></div>',
+
+    '选号':'<div class="panel"><div class="section-kicker">SMART PICK</div><h3>智能选号中心</h3><p>选择彩种，生成专属号码。</p><div class="tile-grid">'+
+      '<button class="tile" onclick="startSmartPick(\'双色球\')"><strong>双色球选号</strong><span>智能生成号码组合</span><span class="tile-arrow">›</span></button>'+
+      '<button class="tile" onclick="startSmartPick(\'大乐透\')"><strong>大乐透选号</strong><span>智能生成号码组合</span><span class="tile-arrow">›</span></button>'+
+      '</div>'+
+      '<button class="feature-row" onclick="showPickHistory()"><span class="feature-icon">▤</span><span><strong>选号历史记录</strong><span>查看以往生成的号码</span></span><span class="feature-arrow">›</span></button>'+
+      '<button class="feature-row" onclick="showSmartPickSettings()"><span class="feature-icon">⚙</span><span><strong>高级设置</strong><span>设置每次生成的号码组数</span></span><span class="feature-arrow">›</span></button>'+
+      '</div>',
+
+    '我的':'<div class="panel"><div class="section-kicker">PERSONAL CENTER</div><h3>我的</h3><p>个人功能与系统管理。</p>'+
+      '<button class="feature-row" onclick="showPurchaseManager()"><span class="feature-icon">▣</span><span><strong>购买管理中心</strong><span>管理购买记录与核对信息</span></span><span class="feature-arrow">›</span></button>'+
+      '<button class="feature-row" onclick="if(window.Android){Android.checkUpdate()}else{alert(\'请在彩票助手APP内使用检查更新\')}"><span class="feature-icon">↻</span><span><strong>检查更新</strong><span>检查彩票助手最新版本</span></span><span class="feature-arrow">›</span></button>'+
+      '</div>'
+  };
+
+  document.getElementById('content').innerHTML=html[name]||'';
+  if(name==='首页')loadLotteryData();
 }
   function showAnalysisSection(id){
 document.getElementById('analysis-menu').style.display='none';
