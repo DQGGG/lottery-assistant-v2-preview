@@ -113,6 +113,13 @@ document.getElementById('content').innerHTML=
 '<p><button onclick="savePurchase()">保存购买记录</button></p>'+
 '<button onclick="showPurchaseManager()">返回购买管理中心</button></div>';
 }
+function deletePurchase(index){
+if(!confirm('确定删除这条购买记录吗？'))return;
+const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
+h.splice(index,1);
+localStorage.setItem('purchaseHistory',JSON.stringify(h));
+showPurchaseManager();
+}
 function showPurchaseManager(){
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
 const total=h.reduce((s,x)=>s+Number(x.amount||0),0);
