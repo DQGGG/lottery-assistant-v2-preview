@@ -98,7 +98,7 @@ alert('请完整填写期号、投注号码和有效金额');
 return;
 }
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
-h.unshift({name,issue,numbers,amount,time:new Date().toLocaleString()});
+h.unshift({name,issue,numbers,amount,drawStatus:document.getElementById('drawStatus').value,winStatus:document.getElementById('winStatus').value,prizeAmount:Number(document.getElementById('prizeAmount').value)||0,time:new Date().toLocaleString()});
 localStorage.setItem('purchaseHistory',JSON.stringify(h));
 alert('购买记录保存成功！');
 showPurchaseManager();
@@ -110,6 +110,9 @@ document.getElementById('content').innerHTML=
 '<p>期号：</p><input id="buyIssue" placeholder="例如：2026141">'+
 '<p>投注号码：</p><textarea id="buyNumbers" placeholder="填写购买的号码"></textarea>'+
 '<p>购买金额（元）：</p><input id="buyAmount" type="number" min="0.01" step="0.01" placeholder="例如：10">'+
+'<p>开奖状态：</p><select id="drawStatus"><option>待开奖</option><option>已开奖</option></select>'+
+'<p>中奖状态：</p><select id="winStatus"><option>待确认</option><option>未中奖</option><option>已中奖</option></select>'+
+'<p>中奖金额（元）：</p><input id="prizeAmount" type="number" min="0" step="0.01" value="0">'+
 '<p><button onclick="savePurchase()">保存购买记录</button></p>'+
 '<button onclick="showPurchaseManager()">返回购买管理中心</button></div>';
 }
@@ -123,6 +126,9 @@ document.getElementById('content').innerHTML=
 '<p>期号：</p><input id="buyIssue" value="'+x.issue+'">'+
 '<p>投注号码：</p><textarea id="buyNumbers">'+x.numbers+'</textarea>'+
 '<p>购买金额（元）：</p><input id="buyAmount" type="number" min="0.01" step="0.01" value="'+x.amount+'">'+
+'<p>开奖状态：</p><select id="drawStatus"><option '+((x.drawStatus||'待开奖')==='待开奖'?'selected':'')+'>待开奖</option><option '+(x.drawStatus==='已开奖'?'selected':'')+'>已开奖</option></select>'+
+'<p>中奖状态：</p><select id="winStatus"><option '+((x.winStatus||'待确认')==='待确认'?'selected':'')+'>待确认</option><option '+(x.winStatus==='未中奖'?'selected':'')+'>未中奖</option><option '+(x.winStatus==='已中奖'?'selected':'')+'>已中奖</option></select>'+
+'<p>中奖金额（元）：</p><input id="prizeAmount" type="number" min="0" step="0.01" value="'+(x.prizeAmount||0)+'">'+
 '<p><button onclick="updatePurchase('+index+')">保存修改</button></p>'+
 '<button onclick="showPurchaseManager()">取消返回</button></div>';
 }
@@ -137,7 +143,7 @@ return;
 }
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
 if(!h[index])return alert('没有找到这条购买记录');
-h[index]={...h[index],name,issue,numbers,amount};
+h[index]={...h[index],name,issue,numbers,amount,drawStatus:document.getElementById('drawStatus').value,winStatus:document.getElementById('winStatus').value,prizeAmount:Number(document.getElementById('prizeAmount').value)||0};
 localStorage.setItem('purchaseHistory',JSON.stringify(h));
 alert('购买记录修改成功！');
 showPurchaseManager();
@@ -161,6 +167,9 @@ if(!h.length)html+='<p>暂无购买记录</p>';
 h.forEach((x,i)=>{
 html+='<div class="panel"><p>'+x.name+'｜期号：'+x.issue+'</p>';
 html+='<p>号码：'+x.numbers+'</p><p>金额：'+x.amount+'元</p>';
+html+='<p>开奖状态：'+(x.drawStatus||'待开奖')+'</p>';
+html+='<p>中奖状态：'+(x.winStatus||'待确认')+'</p>';
+html+='<p>中奖金额：'+Number(x.prizeAmount||0).toFixed(2)+'元</p>';
 html+='<p>购买时间：'+x.time+'</p>';
 html+='<button onclick="editPurchase('+i+')">修改记录</button> ';
 html+='<button onclick="deletePurchase('+i+')">删除记录</button></div>';
