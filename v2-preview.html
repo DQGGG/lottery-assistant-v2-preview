@@ -155,6 +155,24 @@ h.splice(index,1);
 localStorage.setItem('purchaseHistory',JSON.stringify(h));
 showPurchaseManager();
 }
+function checkPurchaseResult(x){
+const key=x.name==='双色球'?'ssq':'dlt';
+const url=key==='ssq'
+?'https://raw.githubusercontent.com/DQGGG/ssq-number-assistant/main/data/draws.json'
+:'https://raw.githubusercontent.com/DQGGG/ssq-number-assistant/main/data/dlt-draws.json';
+return fetch(url).then(r=>r.json()).then(obj=>{
+const d=obj.data.find(v=>String(v.code)===String(x.issue));
+if(!d)return {drawStatus:'待开奖',winStatus:'待确认',prizeAmount:0};
+const nums=(x.numbers.match(/\d+/g)||[]).map(Number);
+const redCount=nums.slice(0,key==='ssq'?6:5).filter(n=>d.red.includes(n)).length;
+const blueNums=key==='ssq'?[nums[6]]:nums.slice(5,7);
+const blueCount=blueNums.filter(n=>d.blue.includes(n)).length;
+const win=key==='ssq'
+?(redCount>=4||redCount===3&&blueCount===1||redCount===2&&blueCount===1||redCount===1&&blueCount===1||blueCount===1)
+:(redCount>=3&&blueCount>=1||redCount>=1&&blueCount===2);
+return {drawStatus:'已开奖',winStatus:win?'已中奖':'未中奖',prizeAmount:0,redCount,blueCount};
+}).catch(()=>({drawStatus:'待确认',winStatus:'待确认',prizeAmount:0}));
+}
 function showPurchaseManager(){
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
 const total=h.reduce((s,x)=>s+Number(x.amount||0),0);
