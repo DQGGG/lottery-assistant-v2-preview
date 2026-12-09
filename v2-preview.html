@@ -113,6 +113,35 @@ document.getElementById('content').innerHTML=
 '<p><button onclick="savePurchase()">保存购买记录</button></p>'+
 '<button onclick="showPurchaseManager()">返回购买管理中心</button></div>';
 }
+function editPurchase(index){
+const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
+const x=h[index];
+if(!x)return alert('没有找到这条购买记录');
+document.getElementById('content').innerHTML=
+'<div class="panel"><h3>修改购买记录</h3>'+
+'<p>彩种：</p><select id="buyName"><option '+(x.name==='双色球'?'selected':'')+'>双色球</option><option '+(x.name==='大乐透'?'selected':'')+'>大乐透</option></select>'+
+'<p>期号：</p><input id="buyIssue" value="'+x.issue+'">'+
+'<p>投注号码：</p><textarea id="buyNumbers">'+x.numbers+'</textarea>'+
+'<p>购买金额（元）：</p><input id="buyAmount" type="number" min="0.01" step="0.01" value="'+x.amount+'">'+
+'<p><button onclick="updatePurchase('+index+')">保存修改</button></p>'+
+'<button onclick="showPurchaseManager()">取消返回</button></div>';
+}
+function updatePurchase(index){
+const name=document.getElementById('buyName').value;
+const issue=document.getElementById('buyIssue').value.trim();
+const numbers=document.getElementById('buyNumbers').value.trim();
+const amount=Number(document.getElementById('buyAmount').value);
+if(!issue||!numbers||!Number.isFinite(amount)||amount<=0){
+alert('请完整填写期号、投注号码和有效金额');
+return;
+}
+const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
+if(!h[index])return alert('没有找到这条购买记录');
+h[index]={...h[index],name,issue,numbers,amount};
+localStorage.setItem('purchaseHistory',JSON.stringify(h));
+alert('购买记录修改成功！');
+showPurchaseManager();
+}
 function deletePurchase(index){
 if(!confirm('确定删除这条购买记录吗？'))return;
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
@@ -133,6 +162,7 @@ h.forEach((x,i)=>{
 html+='<div class="panel"><p>'+x.name+'｜期号：'+x.issue+'</p>';
 html+='<p>号码：'+x.numbers+'</p><p>金额：'+x.amount+'元</p>';
 html+='<p>购买时间：'+x.time+'</p>';
+html+='<button onclick="editPurchase('+i+')">修改记录</button> ';
 html+='<button onclick="deletePurchase('+i+')">删除记录</button></div>';
 });
 html+='<button onclick="go(\'我的\',document.querySelectorAll(\'nav button\')[4])">返回个人中心</button></div>';
