@@ -68,11 +68,11 @@ function showAnalysisMenu(){
 document.querySelectorAll('.analysis-section').forEach(x=>x.style.display='none');
 document.getElementById('analysis-menu').style.display='block';
 }
-  async function analyzeLottery(name){
 function startSmartPick(name){
 const box=document.getElementById('content');
 box.innerHTML='<div class="panel"><h3>'+name+'智能选号</h3><p>综合评分系统准备就绪</p><button onclick="generateSmartPicks(\''+name+'\')">生成5组智能号码</button><button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
 }
+async function analyzeLottery(name){
 const box=document.getElementById('content');
 const file=name==='双色球'?'draws.json':'dlt-draws.json';
 box.innerHTML='<div class="panel"><h3>'+name+'数据分析</h3><p>正在统计历史开奖数据……</p></div>';
