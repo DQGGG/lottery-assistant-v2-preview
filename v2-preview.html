@@ -53,7 +53,7 @@ let html={
 '彩种':'<h3>彩种中心</h3><p>选择要查看的彩种：</p><button onclick="showLottery(\'双色球\')">双色球</button> <button onclick="showLottery(\'大乐透\')">大乐透</button>',
 '分析':'<h3>数据分析</h3><p>选择彩种：</p><button onclick="analyzeLottery(\'双色球\')">双色球分析</button> <button onclick="analyzeLottery(\'大乐透\')">大乐透分析</button>',
 '选号':'<h3>智能选号中心</h3><p>请选择功能：</p><button onclick="startSmartPick(\'双色球\')">双色球智能选号</button> <button onclick="startSmartPick(\'大乐透\')">大乐透智能选号</button> <button onclick="showPickHistory()">智能选号历史记录</button> <button onclick="showSmartPickSettings()">智能选号高级设置</button>',
-'我的':'<h3>个人中心</h3><p>个人功能入口</p><button onclick="showPurchaseManager()">购买管理中心</button><p>数据管理、系统设置</p>'
+'我的':'<h3>个人中心</h3><p>个人功能入口</p><button onclick="showPurchaseManager()">购买管理中心</button><p>系统功能</p><button onclick="if(window.Android){Android.checkUpdate()}else{alert(\'请在彩票助手APP内使用检查更新\')}">检查更新</button>'
 };
 document.getElementById('content').innerHTML='<div class="panel">'+html[name]+'</div>';
 if(name==='首页')loadLotteryData();
