@@ -88,6 +88,21 @@ html+='</div>';
 html+='<button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
 box.innerHTML=html;
 }
+function showPickHistoryDetail(index){
+const h=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
+const v=h[index];
+if(!v)return;
+const box=document.getElementById('content');
+let html='<div class="panel"><h3>'+v.name+'历史评分详情</h3><p>生成时间：'+v.time+'</p>';
+v.picks.forEach((x,j)=>{
+html+='<div class="panel"><h4>第'+(j+1)+'组｜综合评分：'+x.total+'/100</h4>';
+html+='<p>红球：'+x.red.join('、')+'</p><p>蓝球：'+x.blue.join('、')+'</p>';
+html+=x.scores.map(s=>'<p>'+s[0]+'：'+s[1]+'/20</p>').join('');
+html+=radarHtml(x.scores)+'</div>';
+});
+html+='<button onclick="showPickHistory()">返回历史记录</button></div>';
+box.innerHTML=html;
+}
 async function generateSmartPicks(name){
 const box=document.getElementById('content');
 box.innerHTML='<div class="panel"><h3>'+name+'智能选号</h3><p>正在读取历史数据并计算综合评分……</p></div>';
