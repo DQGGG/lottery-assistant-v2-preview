@@ -204,10 +204,23 @@ blueCount:bc
 return {drawStatus:'核对失败',winStatus:'待核对',prizeLevel:'待核对',prizeAmount:0};
 }
 }
+async function checkAllPurchases(){
+const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
+if(!h.length)return alert('暂无购买记录');
+document.getElementById('content').innerHTML='<div class="panel"><h3>正在自动核对</h3><p>请稍候……</p></div>';
+for(let i=0;i<h.length;i++){
+const r=await checkPurchaseResult(h[i]);
+Object.assign(h[i],r);
+}
+localStorage.setItem('purchaseHistory',JSON.stringify(h));
+showPurchaseManager();
+alert('自动核对完成！奖金金额仍需核实。');
+}
 function showPurchaseManager(){
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
 const total=h.reduce((s,x)=>s+Number(x.amount||0),0);
 let html='<div class="panel"><h3>购买管理中心</h3>';
+html+='<button onclick="checkAllPurchases()">自动核对中奖结果</button>';
 html+='<p>累计购买记录：'+h.length+'笔</p>';
 html+='<p>累计投注金额：'+total.toFixed(2)+'元</p>';
 html+='<button onclick="showAddPurchase()">新增购买记录</button>';
