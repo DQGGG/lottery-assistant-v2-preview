@@ -103,6 +103,7 @@ if(x.scores)html+=x.scores.map(s=>'<p>'+s[0]+'：'+s[1]+'/20</p>').join('');
 else html+='<p>这组记录没有评分明细</p>';
 html+='</div>';
 });
+html+='<button onclick="clearPickHistory()">清空全部历史记录</button>';
 html+='<button onclick="showPickHistory()">返回历史记录</button></div>';
 box.innerHTML=html;
 }catch(e){
@@ -114,6 +115,11 @@ if(!confirm('确定删除这条选号历史记录吗？'))return;
 const h=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
 h.splice(index,1);
 localStorage.setItem('smartPickHistory',JSON.stringify(h));
+showPickHistory();
+}
+function clearPickHistory(){
+if(!confirm('确定清空全部选号历史记录吗？此操作不可恢复！'))return;
+localStorage.removeItem('smartPickHistory');
 showPickHistory();
 }
 async function generateSmartPicks(name){
