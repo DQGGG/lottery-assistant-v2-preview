@@ -65,17 +65,19 @@ document.getElementById('content').innerHTML='<div class="panel">'+html[name]+'<
       ['大乐透','dlt-draws.json']
     ];
     let html='';
+    let updateTimes=[];
     for(const [name,file] of urls){
       const res=await fetch(base+file+'?t='+Date.now(),{cache:'no-store'});
       if(!res.ok)throw Error(name+'数据读取失败');
       const p=await res.json();
+      updateTimes.push(name+'更新时间：'+(p.updatedAt||'暂无')+'｜来源：'+(p.source||'未知'));
       const d=p.data&&p.data[0];
       if(!d)throw Error(name+'暂无开奖数据');
       const reds=d.red.join('、');
       const blues=Array.isArray(d.blue)?d.blue.join('、'):d.blue;
       html+='<div class="panel"><h3>'+name+'</h3><p>最新期号：'+d.code+'</p><p>开奖日期：'+d.date+'</p><p>红球：'+reds+'</p><p>蓝球：'+blues+'</p></div>';
     }
-    box.innerHTML=html+'<div class="panel"><button onclick="loadLotteryData()">手动刷新</button><p>数据来自彩票助手 1.3 历史数据文件</p></div>';
+    box.innerHTML=html+'<div class="panel"><h3>数据状态</h3><p>'+updateTimes.join('</p><p>')+'</p><p>最近检查时间：'+new Date().toLocaleString()+'</p><button onclick="loadLotteryData()">手动刷新</button></div>';
     hasLoadedLotteryData=true;
   }catch(e){
     if(!hasLoadedLotteryData){
