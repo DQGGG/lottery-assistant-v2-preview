@@ -133,7 +133,7 @@ document.getElementById('content').innerHTML=
 '<p>期号：</p><input id="buyIssue" placeholder="例如：2026141">'+
 '<div id="numberInputs"></div>'+
 '<p>购买金额（元）：</p><input id="buyAmount" type="number" min="0.01" step="0.01" placeholder="例如：10">'+
-'<p><button onclick="savePurchase()">保存购买记录</button></p>'+
+'<p><button onclick="try{savePurchase()}catch(e){alert(\'保存出错：\'+e.message)}">保存购买记录</button></p>'+
 '<button onclick="showPurchaseManager()">返回购买管理中心</button></div>';
 renderPurchaseNumberInputs();
 }
