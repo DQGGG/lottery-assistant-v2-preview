@@ -166,6 +166,13 @@ return '<div style="text-align:center"><h4>五维评分雷达图</h4><svg viewBo
 }
 const picks=[];
 for(let i=0;i<5;i++)picks.push(scoreOne());
+const history=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
+history.unshift({
+name:name,
+time:new Date().toLocaleString(),
+picks:picks
+});
+localStorage.setItem('smartPickHistory',JSON.stringify(history.slice(0,100)));
 picks.sort((a,b)=>b.total-a.total);
 box.innerHTML='<div class="panel"><h3>'+name+'智能选号综合评分</h3><p>基于'+data.length+'期历史数据｜生成5组候选号码</p>'+
 picks.map((x,i)=>'<div class="panel"><h4>第'+(i+1)+'组｜综合评分：'+x.total+'/100</h4><p>红球：'+x.red.join('、')+'</p><p>蓝球：'+x.blue.join('、')+'</p>'+x.scores.map(s=>'<p>'+s[0]+'：'+s[1]+'/20</p>').join('')+radarHtml(x.scores)+'</div>').join('')+
