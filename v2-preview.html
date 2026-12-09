@@ -534,14 +534,12 @@ function showPickHistory(){
     (v.picks||[]).forEach((x,j)=>{
       html+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid #345573">'+
         '<h4>第 '+(j+1)+' 组</h4>'+
-        '<p>'+(v.name==='大乐透'?'前区号码':'红球')+'</p>'+
-        '<div class="ball-row">'+
-        (x.red||[]).map(n=>'<span class="ball">'+String(n).padStart(2,'0')+'</span>').join('')+
-        '</div>'+
-        '<p>'+(v.name==='大乐透'?'后区号码':'蓝球')+'</p>'+
-        '<div class="ball-row">'+
-        (x.blue||[]).map(n=>'<span class="ball blue">'+String(n).padStart(2,'0')+'</span>').join('')+
-        '</div></div>';
+        
+'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;">'+
+(x.red||[]).map(n=>'<span class="ball">'+String(n).padStart(2,'0')+'</span>').join('')+
+(x.blue||[]).map(n=>'<span class="ball blue">'+String(n).padStart(2,'0')+'</span>').join('')+
+'</div></div>';
+
     });
 
     html+='<button onclick="deletePickHistory('+i+')">删除这条记录</button>'+
