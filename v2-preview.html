@@ -278,7 +278,7 @@ alert('自动核对完成！奖金金额仍需核实。');
 function showPurchaseManager(){
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
 const total=h.reduce((s,x)=>s+Number(x.amount||0),0);
-const winTotal=h.reduce((s,x)=>s+Number(x.prizeAmount||0),0);
+const winTotal=h.reduce((s,x)=>s+(x.prizeStatus==='已确认'?Number(x.prizeAmount||0):0),0);
 let html='<div class="panel"><h3>购买管理中心</h3>';
 html+='<button onclick="checkAllPurchases()">自动核对中奖结果</button>';
 html+='<p>累计购买记录：'+h.length+'笔</p>';
@@ -287,7 +287,7 @@ html+='<p>累计中奖金额：'+winTotal.toFixed(2)+'元</p>';
 html+='<h4>累计中奖金额明细</h4>';
 if(!h.length)html+='<p>暂无购买记录</p>';
 h.forEach((x,i)=>{
-html+='<p>'+(i+1)+'、'+x.name+'｜期号：'+x.issue+'｜中奖状态：'+(x.winStatus||'待确认')+'｜奖级：'+(x.prizeLevel||'待开奖')+'｜奖金：'+(Number(x.prizeAmount)>0?Number(x.prizeAmount).toFixed(2)+'元':'待核实')+'</p>';
+html+='<p>'+(i+1)+'、'+x.name+'｜期号：'+x.issue+'｜中奖状态：'+(x.winStatus||'待确认')+'｜奖级：'+(x.prizeLevel||'待开奖')+'｜奖金：'+(x.prizeStatus==='已确认'?Number(x.prizeAmount||0).toFixed(2)+'元':(x.prizeStatus||'待重新核对'))+'</p>';
 });
 html+='<button onclick="showAddPurchase()">新增购买记录</button>';
 html+='<button onclick="exportPurchaseHistory()">备份购买记录</button> ';
@@ -300,7 +300,7 @@ html+='<div class="panel"><p>'+x.name+'｜期号：'+x.issue+'</p>';
 html+='<p>号码：'+x.numbers+'</p><p>金额：'+x.amount+'元</p>';
 html+='<p>开奖状态：'+(x.drawStatus||'待开奖')+'</p>';
 html+='<p>中奖状态：'+(x.winStatus||'待确认')+'</p>';
-html+='<p>中奖金额：'+Number(x.prizeAmount||0).toFixed(2)+'元</p>';
+html+='<p>中奖金额：'+(x.prizeStatus==='已确认'?Number(x.prizeAmount||0).toFixed(2)+'元':(x.prizeStatus||'待重新核对'))+'</p>';
 html+='<p>购买时间：'+x.time+'</p>';
 html+='<button onclick="editPurchase('+i+')">修改记录</button> ';
 html+='<button onclick="deletePurchase('+i+')">删除记录</button></div>';
