@@ -79,6 +79,7 @@ let html='<div class="panel"><h3>智能选号历史记录</h3><p>共保存'+h.le
 if(!h.length)html+='<p>暂无历史记录</p>';
 h.forEach((v,i)=>{
 html+='<div class="panel"><h4>'+(i+1)+'、'+v.name+'</h4><p>生成时间：'+v.time+'</p>';
+html+='<button onclick="showPickHistoryDetail('+i+')">查看完整评分详情</button>';
 v.picks.forEach((x,j)=>{
 html+='<p>第'+(j+1)+'组｜红球：'+x.red.join('、')+'｜蓝球：'+x.blue.join('、')+'｜评分：'+x.total+'/100</p>';
 });
