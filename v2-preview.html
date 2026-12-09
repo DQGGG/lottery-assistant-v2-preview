@@ -769,7 +769,7 @@ radarHtml(x.scores)+'</div>').join('')+
 '<button onclick="generateSmartPicks(\''+name+'\')">重新生成</button> '+
 '<button onclick="startSmartPick(\''+name+'\')">返回</button></div>';
 
-'<p>说明：评分仅反映历史特征匹配程度，不代表中奖概率或未来开奖结果。</p><button onclick="generateSmartPicks(\''+name+'\')">重新生成5组</button> <button onclick="startSmartPick(\''+name+'\')">返回</button></div>';
+
 }catch(e){
 box.innerHTML='<div class="panel"><h3>智能选号失败</h3><p>'+e.message+'</p><button onclick="startSmartPick(\''+name+'\')">返回</button></div>';
 }
