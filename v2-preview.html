@@ -72,6 +72,81 @@ function startSmartPick(name){
 const box=document.getElementById('content');
 box.innerHTML='<div class="panel"><h3>'+name+'智能选号</h3><p>综合评分系统准备就绪</p><button onclick="generateSmartPicks(\''+name+'\')">生成5组智能号码</button><button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
 }
+
+async function generateSmartPicks(name){
+const box=document.getElementById('content');
+box.innerHTML='<div class="panel"><h3>'+name+'智能选号</h3><p>正在读取历史数据并计算综合评分……</p></div>';
+try{
+const file=name==='双色球'?'draws.json':'dlt-draws.json';
+const res=await fetch('https://dqggg.github.io/ssq-number-assistant/data/'+file+'?t='+Date.now(),{cache:'no-store'});
+if(!res.ok)throw Error('历史数据读取失败');
+const p=await res.json();
+const data=p.data||[];
+if(data.length<30)throw Error('历史数据不足30期');
+
+const redMax=name==='双色球'?33:35;
+const blueMax=name==='双色球'?16:12;
+const redCount=name==='双色球'?6:5;
+const blueCount=name==='双色球'?1:2;
+const recent=data.slice(0,30);
+const freq={},miss={};
+for(let n=1;n<=redMax;n++){
+freq[n]=recent.filter(d=>(d.red||[]).includes(n)).length;
+miss[n]=data.findIndex(d=>(d.red||[]).includes(n));
+if(miss[n]<0)miss[n]=data.length;
+}
+const blueFreq={},blueMiss={};
+for(let n=1;n<=blueMax;n++){
+blueFreq[n]=recent.filter(d=>(Array.isArray(d.blue)?d.blue:[d.blue]).includes(n)).length;
+blueMiss[n]=data.findIndex(d=>(Array.isArray(d.blue)?d.blue:[d.blue]).includes(n));
+if(blueMiss[n]<0)blueMiss[n]=data.length;
+}
+function scoreRank(nums,counts,max){
+const sorted=Object.keys(counts).map(Number).sort((a,b)=>counts[b]-counts[a]);
+return nums.reduce((s,n)=>s+(20*(1-sorted.indexOf(n)/Math.max(1,max-1))),0)/nums.length;
+}
+function scoreMiss(nums,misses,max){
+const sorted=Object.keys(misses).map(Number).sort((a,b)=>misses[a]-misses[b]);
+return nums.reduce((s,n)=>s+20*(1-Math.abs(sorted.indexOf(n)-(max-1)/2)/Math.max(1,(max-1)/2)),0)/nums.length;
+}
+function makeSet(max,count){
+const a=[];
+while(a.length<count){
+const n=1+Math.floor(Math.random()*max);
+if(!a.includes(n))a.push(n);
+}
+return a.sort((a,b)=>a-b);
+}
+function scoreOne(){
+const red=makeSet(redMax,redCount);
+const blue=makeSet(blueMax,blueCount);
+const latest=data[0].red||[];
+const repeat=red.filter(n=>latest.includes(n)).length;
+const pairs=red.filter((n,i)=>i>0&&n===red[i-1]+1).length;
+const hot=scoreRank(red,freq,redMax)*0.8+scoreRank(blue,blueFreq,blueMax)*0.2;
+const balance=(Math.min(red.filter(n=>freq[n]>=3).length,red.filter(n=>freq[n]<=1).length)/Math.ceil(redCount/2))*20;
+const omission=scoreMiss(red,miss,redMax)*0.8+scoreMiss(blue,blueMiss,blueMax)*0.2;
+const repeatScore=Math.max(0,20-Math.abs(repeat-1)*8);
+const consecutiveScore=Math.max(0,20-Math.abs(pairs-1)*8);
+const scores=[
+['热号表现',Math.round(hot)],
+['冷热平衡',Math.round(balance)],
+['遗漏表现',Math.round(omission)],
+['重号表现',repeatScore],
+['连号表现',consecutiveScore]
+];
+return {red,blue,scores,total:scores.reduce((s,x)=>s+x[1],0)};
+}
+const picks=[];
+for(let i=0;i<5;i++)picks.push(scoreOne());
+picks.sort((a,b)=>b.total-a.total);
+box.innerHTML='<div class="panel"><h3>'+name+'智能选号综合评分</h3><p>基于'+data.length+'期历史数据｜生成5组候选号码</p>'+
+picks.map((x,i)=>'<div class="panel"><h4>第'+(i+1)+'组｜综合评分：'+x.total+'/100</h4><p>红球：'+x.red.join('、')+'</p><p>蓝球：'+x.blue.join('、')+'</p>'+x.scores.map(s=>'<p>'+s[0]+'：'+s[1]+'/20</p>').join('')+'</div>').join('')+
+'<p>说明：评分仅反映历史特征匹配程度，不代表中奖概率或未来开奖结果。</p><button onclick="generateSmartPicks(\''+name+'\')">重新生成5组</button> <button onclick="startSmartPick(\''+name+'\')">返回</button></div>';
+}catch(e){
+box.innerHTML='<div class="panel"><h3>智能选号失败</h3><p>'+e.message+'</p><button onclick="startSmartPick(\''+name+'\')">返回</button></div>';
+}
+}
 async function analyzeLottery(name){
 const box=document.getElementById('content');
 const file=name==='双色球'?'draws.json':'dlt-draws.json';
