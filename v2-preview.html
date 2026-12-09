@@ -52,7 +52,7 @@ let html={
 '首页':'<h3>首页仪表盘</h3><p>双色球与大乐透最新开奖</p><p>历史统计与快捷功能</p>',
 '彩种':'<h3>彩种中心</h3><p>选择要查看的彩种：</p><button onclick="showLottery(\'双色球\')">双色球</button> <button onclick="showLottery(\'大乐透\')">大乐透</button>',
 '分析':'<h3>数据分析</h3><p>选择彩种：</p><button onclick="analyzeLottery(\'双色球\')">双色球分析</button> <button onclick="analyzeLottery(\'大乐透\')">大乐透分析</button>',
-'选号':'<h3>智能选号</h3><p>请选择彩种：</p><button onclick="startSmartPick(\'双色球\')">双色球智能选号</button> <button onclick="startSmartPick(\'大乐透\')">大乐透智能选号</button>',
+'选号':'<h3>智能选号中心</h3><p>请选择功能：</p><button onclick="startSmartPick(\'双色球\')">双色球智能选号</button> <button onclick="startSmartPick(\'大乐透\')">大乐透智能选号</button> <button onclick="showPickHistory()">智能选号历史记录</button>',
 '我的':'<h3>个人中心</h3><p>购买管理、数据管理、系统设置</p>'
 };
 document.getElementById('content').innerHTML='<div class="panel">'+html[name]+'</div>';
