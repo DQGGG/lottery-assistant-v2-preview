@@ -53,7 +53,7 @@ let html={
 '彩种':'<h3>彩种中心</h3><p>选择要查看的彩种：</p><button onclick="showLottery(\'双色球\')">双色球</button> <button onclick="showLottery(\'大乐透\')">大乐透</button>',
 '分析':'<h3>数据分析</h3><p>选择彩种：</p><button onclick="analyzeLottery(\'双色球\')">双色球分析</button> <button onclick="analyzeLottery(\'大乐透\')">大乐透分析</button>',
 '选号':'<h3>智能选号中心</h3><p>请选择功能：</p><button onclick="startSmartPick(\'双色球\')">双色球智能选号</button> <button onclick="startSmartPick(\'大乐透\')">大乐透智能选号</button> <button onclick="showPickHistory()">智能选号历史记录</button> <button onclick="showSmartPickSettings()">智能选号高级设置</button>',
-'我的':'<h3>个人中心</h3><p>购买管理、数据管理、系统设置</p>'
+'我的':'<h3>个人中心</h3><p>个人功能入口</p><button onclick="showPurchaseManager()">购买管理中心</button><p>数据管理、系统设置</p>'
 };
 document.getElementById('content').innerHTML='<div class="panel">'+html[name]+'</div>';
 if(name==='首页')loadLotteryData();
@@ -87,6 +87,49 @@ document.getElementById('content').innerHTML=
 '<option value="20" '+(count===20?'selected':'')+'>20组</option>'+
 '</select><p><button onclick="saveSmartPickSettings()">保存设置</button></p>'+
 '<button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
+}
+function savePurchase(){
+const name=document.getElementById('buyName').value;
+const issue=document.getElementById('buyIssue').value.trim();
+const numbers=document.getElementById('buyNumbers').value.trim();
+const amount=Number(document.getElementById('buyAmount').value);
+if(!issue||!numbers||!Number.isFinite(amount)||amount<=0){
+alert('请完整填写期号、投注号码和有效金额');
+return;
+}
+const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
+h.unshift({name,issue,numbers,amount,time:new Date().toLocaleString()});
+localStorage.setItem('purchaseHistory',JSON.stringify(h));
+alert('购买记录保存成功！');
+showPurchaseManager();
+}
+function showAddPurchase(){
+document.getElementById('content').innerHTML=
+'<div class="panel"><h3>新增购买记录</h3>'+
+'<p>彩种：</p><select id="buyName"><option>双色球</option><option>大乐透</option></select>'+
+'<p>期号：</p><input id="buyIssue" placeholder="例如：2026141">'+
+'<p>投注号码：</p><textarea id="buyNumbers" placeholder="填写购买的号码"></textarea>'+
+'<p>购买金额（元）：</p><input id="buyAmount" type="number" min="0.01" step="0.01" placeholder="例如：10">'+
+'<p><button onclick="savePurchase()">保存购买记录</button></p>'+
+'<button onclick="showPurchaseManager()">返回购买管理中心</button></div>';
+}
+function showPurchaseManager(){
+const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
+const total=h.reduce((s,x)=>s+Number(x.amount||0),0);
+let html='<div class="panel"><h3>购买管理中心</h3>';
+html+='<p>累计购买记录：'+h.length+'笔</p>';
+html+='<p>累计投注金额：'+total.toFixed(2)+'元</p>';
+html+='<button onclick="showAddPurchase()">新增购买记录</button>';
+html+='<h4>购买记录</h4>';
+if(!h.length)html+='<p>暂无购买记录</p>';
+h.forEach((x,i)=>{
+html+='<div class="panel"><p>'+x.name+'｜期号：'+x.issue+'</p>';
+html+='<p>号码：'+x.numbers+'</p><p>金额：'+x.amount+'元</p>';
+html+='<p>购买时间：'+x.time+'</p>';
+html+='<button onclick="deletePurchase('+i+')">删除记录</button></div>';
+});
+html+='<button onclick="go(\'我的\',document.querySelectorAll(\'nav button\')[4])">返回个人中心</button></div>';
+document.getElementById('content').innerHTML=html;
 }
 function startSmartPick(name){
 const box=document.getElementById('content');
