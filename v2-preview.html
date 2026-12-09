@@ -244,12 +244,32 @@ redCount:rc,
 blueCount:bc
 };
 }
+const issue=Number(x.issue);
+if(issue>=26014){
+if(rc===5&&bc===2)level='一等奖';
+else if(rc===5&&bc===1)level='二等奖';
+else if(rc===5||(rc===4&&bc===2))level='三等奖';
+else if(rc===4&&bc===1)level='四等奖';
+else if(rc===4||(rc===3&&bc===2))level='五等奖';
+else if((rc===3&&bc===1)||(rc===2&&bc===2))level='六等奖';
+else if(rc===3||(rc===2&&bc===1)||(rc===1&&bc===2)||(rc===0&&bc===2))level='七等奖';
+}else{
+if(rc===5&&bc===2)level='一等奖';
+else if(rc===5&&bc===1)level='二等奖';
+else if(rc===5)level='三等奖';
+else if(rc===4&&bc===2)level='四等奖';
+else if(rc===4&&bc===1)level='五等奖';
+else if(rc===3&&bc===2)level='六等奖';
+else if(rc===4)level='七等奖';
+else if((rc===3&&bc===1)||(rc===2&&bc===2))level='八等奖';
+else if(rc===3||(rc===2&&bc===1)||(rc===1&&bc===2)||(rc===0&&bc===2))level='九等奖';
+}
 return {
 drawStatus:'已开奖',
-winStatus:'待完善',
-prizeLevel:'待完善',
-prizeAmount:null,
-prizeStatus:'大乐透规则待完善',
+winStatus:level?'已中奖':'未中奖',
+prizeLevel:level||'未中奖',
+prizeAmount:level?null:0,
+prizeStatus:level?'待获取官方奖金':'已确认',
 redCount:rc,
 blueCount:bc
 };
