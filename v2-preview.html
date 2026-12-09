@@ -247,10 +247,12 @@ alert('自动核对完成！奖金金额仍需核实。');
 function showPurchaseManager(){
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
 const total=h.reduce((s,x)=>s+Number(x.amount||0),0);
+const winTotal=h.reduce((s,x)=>s+Number(x.prizeAmount||0),0);
 let html='<div class="panel"><h3>购买管理中心</h3>';
 html+='<button onclick="checkAllPurchases()">自动核对中奖结果</button>';
 html+='<p>累计购买记录：'+h.length+'笔</p>';
 html+='<p>累计投注金额：'+total.toFixed(2)+'元</p>';
+html+='<p>累计中奖金额：'+winTotal.toFixed(2)+'元</p>';
 html+='<button onclick="showAddPurchase()">新增购买记录</button>';
 html+='<button onclick="exportPurchaseHistory()">备份购买记录</button> ';
 html+='<button onclick="document.getElementById(\'purchaseFile\').click()">恢复购买记录</button>';
