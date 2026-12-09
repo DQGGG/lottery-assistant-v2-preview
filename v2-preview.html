@@ -51,12 +51,40 @@ btn.classList.add('active');
 let html={
 '首页':'<h3>首页仪表盘</h3><p>双色球与大乐透最新开奖</p><p>历史统计与快捷功能</p>',
 '彩种':'<h3>彩种中心</h3><p>选择要查看的彩种：</p><button onclick="showLottery(\'双色球\')">双色球</button> <button onclick="showLottery(\'大乐透\')">大乐透</button>',
-'分析':'<h3>数据分析</h3><p>热号、冷号、遗漏、走势分析</p>',
+'分析':'<h3>数据分析</h3><p>选择彩种：</p><button onclick="analyzeLottery(\'双色球\')">双色球分析</button> <button onclick="analyzeLottery(\'大乐透\')">大乐透分析</button>',
 '选号':'<h3>智能选号</h3><p>综合型、均衡型、热号型、随机型</p>',
 '我的':'<h3>个人中心</h3><p>购买管理、数据管理、系统设置</p>'
 };
 document.getElementById('content').innerHTML='<div class="panel">'+html[name]+'</div>';
 if(name==='首页')loadLotteryData();
+}
+  async function analyzeLottery(name){
+const box=document.getElementById('content');
+const file=name==='双色球'?'draws.json':'dlt-draws.json';
+box.innerHTML='<div class="panel"><h3>'+name+'数据分析</h3><p>正在统计历史开奖数据……</p></div>';
+try{
+const r=await fetch('https://dqggg.github.io/ssq-number-assistant/data/'+file+'?t='+Date.now(),{cache:'no-store'});
+if(!r.ok)throw Error('数据读取失败');
+const p=await r.json();
+const data=p.data||[];
+const redMax=name==='双色球'?33:35;
+const blueMax=name==='双色球'?16:12;
+const red={},blue={};
+for(let i=1;i<=redMax;i++)red[i]=0;
+for(let i=1;i<=blueMax;i++)blue[i]=0;
+data.forEach(d=>{
+(d.red||[]).forEach(n=>red[n]=(red[n]||0)+1);
+(Array.isArray(d.blue)?d.blue:[d.blue]).forEach(n=>blue[n]=(blue[n]||0)+1);
+});
+const rank=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+const hot=rank(red).slice(0,10);
+const cold=rank(red).slice(-10).reverse();
+const blueHot=rank(blue).slice(0,5);
+const fmt=a=>a.map(x=>x[0]+'号('+x[1]+'次)').join('、');
+box.innerHTML='<div class="panel"><h3>'+name+'历史数据分析</h3><p>统计期数：'+data.length+'期</p><p>最新期号：'+p.latestIssue+'</p><h4>红球热号 TOP10</h4><p>'+fmt(hot)+'</p><h4>红球冷号 TOP10</h4><p>'+fmt(cold)+'</p><h4>蓝球热号 TOP5</h4><p>'+fmt(blueHot)+'</p><button onclick="analyzeLottery(\\''+name+'\\')">重新统计</button> <button onclick="go(\\'分析\\',document.querySelectorAll(\\'nav button\\')[2])">返回分析中心</button></div>';
+}catch(e){
+box.innerHTML='<div class="panel"><h3>'+name+'数据分析</h3><p>'+e.message+'</p><button onclick="analyzeLottery(\\''+name+'\\')">重试</button></div>';
+}
 }
   async function showLottery(name){
 const box=document.getElementById('content');
