@@ -253,6 +253,11 @@ html+='<button onclick="checkAllPurchases()">自动核对中奖结果</button>';
 html+='<p>累计购买记录：'+h.length+'笔</p>';
 html+='<p>累计投注金额：'+total.toFixed(2)+'元</p>';
 html+='<p>累计中奖金额：'+winTotal.toFixed(2)+'元</p>';
+html+='<h4>累计中奖金额明细</h4>';
+if(!h.length)html+='<p>暂无购买记录</p>';
+h.forEach((x,i)=>{
+html+='<p>'+(i+1)+'、'+x.name+'｜期号：'+x.issue+'｜中奖状态：'+(x.winStatus||'待确认')+'｜奖级：'+(x.prizeLevel||'待开奖')+'｜奖金：'+(Number(x.prizeAmount)>0?Number(x.prizeAmount).toFixed(2)+'元':'待核实')+'</p>';
+});
 html+='<button onclick="showAddPurchase()">新增购买记录</button>';
 html+='<button onclick="exportPurchaseHistory()">备份购买记录</button> ';
 html+='<button onclick="document.getElementById(\'purchaseFile\').click()">恢复购买记录</button>';
