@@ -282,7 +282,8 @@ return (cx+Math.cos(a)*r*scores[i][1]/20)+','+(cy+Math.sin(a)*r*scores[i][1]/20)
 return '<div style="text-align:center"><h4>五维评分雷达图</h4><svg viewBox="0 0 220 200" style="width:100%;max-width:300px">'+rings+axes+'<polygon points="'+values+'" fill="#54a6e8" fill-opacity=".3" stroke="#2878c8" stroke-width="2"/>'+labels+'</svg></div>';
 }
 const picks=[];
-for(let i=0;i<5;i++)picks.push(scoreOne());
+const pickCount=Number(JSON.parse(localStorage.getItem('smartPickSettings')||'{}').count)||5;
+for(let i=0;i<pickCount;i++)picks.push(scoreOne());
 const history=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
 history.unshift({
 name:name,
