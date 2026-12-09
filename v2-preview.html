@@ -193,10 +193,16 @@ const res=await fetch(url);
 if(!res.ok)throw Error('开奖数据读取失败');
 const obj=await res.json();
 const d=(obj.data||[]).find(v=>String(v.code)===String(x.issue));
-if(!d)return {drawStatus:'待开奖',winStatus:'待确认',prizeLevel:'待开奖',prizeAmount:0};
+if(!d)return {
+drawStatus:'待开奖',
+winStatus:'待确认',
+prizeLevel:'待开奖',
+prizeAmount:null,
+prizeStatus:'待开奖'
+};
 const nums=(x.numbers.match(/\d+/g)||[]).map(Number);
 const red=nums.slice(0,ssq?6:5);
-const blue=nums.slice(ssq?6:5,ssq?7:7);
+const blue=nums.slice(ssq?6:5,7);
 if(red.length!==(ssq?6:5)||blue.length!==(ssq?1:2))
 throw Error('号码格式不正确');
 const rc=red.filter(n=>d.red.includes(n)).length;
@@ -207,29 +213,54 @@ if(ssq){
 if(rc===6&&bc===1)level='一等奖';
 else if(rc===6)level='二等奖';
 else if(rc===5&&bc===1)level='三等奖';
-else if(rc===5||rc===4&&bc===1)level='四等奖';
-else if(rc===4||rc===3&&bc===1)level='五等奖';
+else if(rc===5||(rc===4&&bc===1))level='四等奖';
+else if(rc===4||(rc===3&&bc===1))level='五等奖';
 else if(bc===1)level='六等奖';
-}else{
-if(rc===5&&bc===2)level='一等奖';
-else if(rc===5&&bc===1)level='二等奖';
-else if(rc===5)level='三等奖';
-else if(rc===4&&bc===2)level='四等奖';
-else if(rc===4&&bc===1||rc===3&&bc===2)level='五等奖';
-else if(rc===4||rc===3&&bc===1||rc===2&&bc===2)level='六等奖';
-else if(rc===3||rc===2&&bc===1||rc===1&&bc===2||rc===0&&bc===2)level='七等奖';
-else if(rc===2||rc===1&&bc===1||rc===0&&bc===1)level='八等奖';
+let amount=null;
+let status='待获取官方奖金';
+if(!level){
+amount=0;
+status='已确认';
+}else if(level==='三等奖'){
+amount=3000;
+status='已确认';
+}else if(level==='四等奖'){
+amount=200;
+status='已确认';
+}else if(level==='五等奖'){
+amount=10;
+status='已确认';
+}else if(level==='六等奖'){
+amount=5;
+status='已确认';
 }
 return {
 drawStatus:'已开奖',
 winStatus:level?'已中奖':'未中奖',
 prizeLevel:level||'未中奖',
-prizeAmount:0,
+prizeAmount:amount,
+prizeStatus:status,
+redCount:rc,
+blueCount:bc
+};
+}
+return {
+drawStatus:'已开奖',
+winStatus:'待完善',
+prizeLevel:'待完善',
+prizeAmount:null,
+prizeStatus:'大乐透规则待完善',
 redCount:rc,
 blueCount:bc
 };
 }catch(e){
-return {drawStatus:'核对失败',winStatus:'待核对',prizeLevel:'待核对',prizeAmount:0};
+return {
+drawStatus:'核对失败',
+winStatus:'待核对',
+prizeLevel:'待核对',
+prizeAmount:null,
+prizeStatus:'核对失败'
+};
 }
 }
 async function checkAllPurchases(){
