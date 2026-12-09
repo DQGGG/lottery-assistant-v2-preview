@@ -837,42 +837,70 @@ box.innerHTML='<div class="panel"><h3>'+name+'</h3><p>'+e.message+'</p><button o
   let hasLoadedLotteryData=false;
   async function loadLotteryData(){
   const box=document.getElementById('content');
+
   if(!hasLoadedLotteryData){
-  box.innerHTML='<div class="panel"><h3>开奖数据</h3><p>正在获取真实开奖数据……</p></div>';
+    box.innerHTML='<div class="panel"><h3>正在加载开奖数据</h3><p>请稍候，正在获取最新开奖信息……</p></div>';
   }
+
   try{
     const base='https://dqggg.github.io/ssq-number-assistant/data/';
     const urls=[
       ['双色球','draws.json'],
       ['大乐透','dlt-draws.json']
     ];
-    let html='';
+
+    let html='<div class="panel"><div class="section-kicker">LOTTERY ASSISTANT 2.0</div><h3>最新开奖总览</h3><p>实时查看两个彩种的最新开奖信息。</p></div>';
     let updateTimes=[];
+
     for(const [name,file] of urls){
       const res=await fetch(base+file+'?t='+Date.now(),{cache:'no-store'});
       if(!res.ok)throw Error(name+'数据读取失败');
+
       const p=await res.json();
       updateTimes.push(name+'更新时间：'+(p.updatedAt||'暂无')+'｜来源：'+(p.source||'未知'));
+
       const d=p.data&&p.data[0];
       if(!d)throw Error(name+'暂无开奖数据');
-      const reds=d.red.join('、');
-      const blues=Array.isArray(d.blue)?d.blue.join('、'):d.blue;
-      html+='<div class="panel"><h3>'+name+'</h3><p>最新期号：'+d.code+'</p><p>开奖日期：'+d.date+'</p><p>红球：'+reds+'</p><p>蓝球：'+blues+'</p></div>';
+
+      const reds=d.red.map(n=>'<span class="ball">'+String(n).padStart(2,'0')+'</span>').join('');
+      const blues=(Array.isArray(d.blue)?d.blue:[d.blue]).map(n=>'<span class="ball blue">'+String(n).padStart(2,'0')+'</span>').join('');
+
+      html+='<div class="lottery-card">'+
+        '<h3>'+name+'</h3>'+
+        '<div class="section-kicker">第 '+d.code+' 期</div>'+
+        '<p>开奖日期：'+d.date+'</p>'+
+        '<p>开奖号码</p>'+
+        '<div class="ball-row">'+reds+blues+'</div>'+
+        '</div>';
     }
-    if(currentPage!=='首页'){hasLoadedLotteryData=true;return;}
-    box.innerHTML=html+'<div class="panel"><h3>数据状态</h3><p>'+updateTimes.join('</p><p>')+'</p><p>最近检查时间：'+new Date().toLocaleString()+'</p><button onclick="loadLotteryData()">手动刷新</button></div>';
+
+    if(currentPage!=='首页'){
+      hasLoadedLotteryData=true;
+      return;
+    }
+
+    html+='<div class="panel">'+
+      '<h3>数据状态</h3>'+
+      '<div class="status-line"><i class="status-dot"></i> 数据读取正常</div>'+
+      '<p>'+updateTimes.join('</p><p>')+'</p>'+
+      '<p>最近检查时间：'+new Date().toLocaleString()+'</p>'+
+      '<button onclick="loadLotteryData()">↻ 手动刷新</button>'+
+      '</div>';
+
+    box.innerHTML=html;
     hasLoadedLotteryData=true;
+
   }catch(e){
     if(!hasLoadedLotteryData){
-  box.innerHTML='<div class="panel"><h3>数据更新失败</h3><p>'+e.message+'</p><button onclick="loadLotteryData()">重试</button></div>';
-}else{
-  let status=document.getElementById('refreshStatus');
-  if(!status){
-    status=document.createElement('p');
-    status.id='refreshStatus';
-    box.appendChild(status);
-  }
-  status.textContent='更新失败，已保留上次成功数据：'+e.message;
+      box.innerHTML='<div class="panel"><h3>数据更新失败</h3><p>'+e.message+'</p><button onclick="loadLotteryData()">重试</button></div>';
+    }else{
+      let status=document.getElementById('refreshStatus');
+      if(!status){
+        status=document.createElement('p');
+        status.id='refreshStatus';
+        box.appendChild(status);
+      }
+      status.textContent='更新失败，已保留上次成功数据：'+e.message;
     }
   }
   }
