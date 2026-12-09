@@ -74,7 +74,18 @@ box.innerHTML='<div class="panel"><h3>'+name+'智能选号</h3><p>综合评分�
 }
 function showPickHistory(){
 const box=document.getElementById('content');
-box.innerHTML='<div class="panel"><h3>智能选号历史记录</h3><p>历史记录功能正在建设中</p><button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
+const h=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
+let html='<div class="panel"><h3>智能选号历史记录</h3><p>共保存'+h.length+'次选号记录</p>';
+if(!h.length)html+='<p>暂无历史记录</p>';
+h.forEach((v,i)=>{
+html+='<div class="panel"><h4>'+(i+1)+'、'+v.name+'</h4><p>生成时间：'+v.time+'</p>';
+v.picks.forEach((x,j)=>{
+html+='<p>第'+(j+1)+'组｜红球：'+x.red.join('、')+'｜蓝球：'+x.blue.join('、')+'｜评分：'+x.total+'/100</p>';
+});
+html+='</div>';
+});
+html+='<button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
+box.innerHTML=html;
 }
 async function generateSmartPicks(name){
 const box=document.getElementById('content');
