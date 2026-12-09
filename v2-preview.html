@@ -155,23 +155,54 @@ h.splice(index,1);
 localStorage.setItem('purchaseHistory',JSON.stringify(h));
 showPurchaseManager();
 }
-function checkPurchaseResult(x){
-const key=x.name==='双色球'?'ssq':'dlt';
-const url=key==='ssq'
+async function checkPurchaseResult(x){
+try{
+const ssq=x.name==='双色球';
+const url=ssq
 ?'https://raw.githubusercontent.com/DQGGG/ssq-number-assistant/main/data/draws.json'
 :'https://raw.githubusercontent.com/DQGGG/ssq-number-assistant/main/data/dlt-draws.json';
-return fetch(url).then(r=>r.json()).then(obj=>{
-const d=obj.data.find(v=>String(v.code)===String(x.issue));
-if(!d)return {drawStatus:'待开奖',winStatus:'待确认',prizeAmount:0};
+const res=await fetch(url);
+if(!res.ok)throw Error('开奖数据读取失败');
+const obj=await res.json();
+const d=(obj.data||[]).find(v=>String(v.code)===String(x.issue));
+if(!d)return {drawStatus:'待开奖',winStatus:'待确认',prizeLevel:'待开奖',prizeAmount:0};
 const nums=(x.numbers.match(/\d+/g)||[]).map(Number);
-const redCount=nums.slice(0,key==='ssq'?6:5).filter(n=>d.red.includes(n)).length;
-const blueNums=key==='ssq'?[nums[6]]:nums.slice(5,7);
-const blueCount=blueNums.filter(n=>d.blue.includes(n)).length;
-const win=key==='ssq'
-?(redCount>=4||redCount===3&&blueCount===1||redCount===2&&blueCount===1||redCount===1&&blueCount===1||blueCount===1)
-:(redCount>=3&&blueCount>=1||redCount>=1&&blueCount===2);
-return {drawStatus:'已开奖',winStatus:win?'已中奖':'未中奖',prizeAmount:0,redCount,blueCount};
-}).catch(()=>({drawStatus:'待确认',winStatus:'待确认',prizeAmount:0}));
+const red=nums.slice(0,ssq?6:5);
+const blue=nums.slice(ssq?6:5,ssq?7:7);
+if(red.length!==(ssq?6:5)||blue.length!==(ssq?1:2))
+throw Error('号码格式不正确');
+const rc=red.filter(n=>d.red.includes(n)).length;
+const drawBlue=Array.isArray(d.blue)?d.blue:[d.blue];
+const bc=blue.filter(n=>drawBlue.includes(n)).length;
+let level='';
+if(ssq){
+if(rc===6&&bc===1)level='一等奖';
+else if(rc===6)level='二等奖';
+else if(rc===5&&bc===1)level='三等奖';
+else if(rc===5||rc===4&&bc===1)level='四等奖';
+else if(rc===4||rc===3&&bc===1)level='五等奖';
+else if(bc===1)level='六等奖';
+}else{
+if(rc===5&&bc===2)level='一等奖';
+else if(rc===5&&bc===1)level='二等奖';
+else if(rc===5)level='三等奖';
+else if(rc===4&&bc===2)level='四等奖';
+else if(rc===4&&bc===1||rc===3&&bc===2)level='五等奖';
+else if(rc===4||rc===3&&bc===1||rc===2&&bc===2)level='六等奖';
+else if(rc===3||rc===2&&bc===1||rc===1&&bc===2||rc===0&&bc===2)level='七等奖';
+else if(rc===2||rc===1&&bc===1||rc===0&&bc===1)level='八等奖';
+}
+return {
+drawStatus:'已开奖',
+winStatus:level?'已中奖':'未中奖',
+prizeLevel:level||'未中奖',
+prizeAmount:0,
+redCount:rc,
+blueCount:bc
+};
+}catch(e){
+return {drawStatus:'核对失败',winStatus:'待核对',prizeLevel:'待核对',prizeAmount:0};
+}
 }
 function showPurchaseManager(){
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
