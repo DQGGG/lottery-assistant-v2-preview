@@ -80,6 +80,7 @@ if(!h.length)html+='<p>暂无历史记录</p>';
 h.forEach((v,i)=>{
 html+='<div class="panel"><h4>'+(i+1)+'、'+v.name+'</h4><p>生成时间：'+v.time+'</p>';
 html+='<button onclick="showPickHistoryDetail('+i+')">查看完整评分详情</button>';
+html+='<button onclick="deletePickHistory('+i+')">删除这条记录</button>';
 v.picks.forEach((x,j)=>{
 html+='<p>第'+(j+1)+'组｜红球：'+x.red.join('、')+'｜蓝球：'+x.blue.join('、')+'｜评分：'+x.total+'/100</p>';
 });
@@ -107,6 +108,13 @@ box.innerHTML=html;
 }catch(e){
 box.innerHTML='<div class="panel"><h3>详情读取失败</h3><p>'+e.message+'</p><button onclick="showPickHistory()">返回历史记录</button></div>';
 }
+}
+function deletePickHistory(index){
+if(!confirm('确定删除这条选号历史记录吗？'))return;
+const h=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
+h.splice(index,1);
+localStorage.setItem('smartPickHistory',JSON.stringify(h));
+showPickHistory();
 }
 async function generateSmartPicks(name){
 const box=document.getElementById('content');
