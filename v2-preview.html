@@ -86,11 +86,35 @@ html+='<p>第'+(j+1)+'组｜红球：'+x.red.join('、')+'｜蓝球：'+x.blue.j
 });
 html+='</div>';
 });
+html+='<button onclick="showPickHistoryStats()">查看历史统计分析</button>';
 html+='<button onclick="clearPickHistory()">清空全部历史记录</button>';
 html+='<button onclick="exportPickHistory()">备份历史记录</button>';
 html+='<button onclick="document.getElementById(\'pickHistoryFile\').click()">恢复历史记录</button><input type="file" id="pickHistoryFile" accept=".json,application/json" style="display:none" onchange="importPickHistory(this)">';
 html+='<button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
 box.innerHTML=html;
+}
+function showPickHistoryStats(){
+const h=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
+const all=[];
+h.forEach(v=>(v.picks||[]).forEach(x=>all.push({name:v.name,total:Number(x.total)})));
+const valid=all.filter(x=>Number.isFinite(x.total));
+const avg=valid.length? (valid.reduce((s,x)=>s+x.total,0)/valid.length).toFixed(1):'暂无';
+const best=valid.length?valid.reduce((a,b)=>a.total>b.total?a:b):null;
+let html='<div class="panel"><h3>智能选号历史统计分析</h3>';
+html+='<p>累计选号次数：'+h.length+'次</p>';
+html+='<p>双色球：'+h.filter(v=>v.name==='双色球').length+'次</p>';
+html+='<p>大乐透：'+h.filter(v=>v.name==='大乐透').length+'次</p>';
+html+='<p>累计号码组数：'+all.length+'组</p>';
+html+='<p>平均综合评分：'+avg+(avg==='暂无'?'':'分')+'</p>';
+html+='<p>历史最高评分：'+(best?best.total+'分（'+best.name+'）':'暂无')+'</p>';
+html+='<h4>最近10次评分变化</h4>';
+h.slice(0,10).forEach(v=>{
+const a=(v.picks||[]).map(x=>Number(x.total)).filter(Number.isFinite);
+const n=a.length?(a.reduce((s,x)=>s+x,0)/a.length).toFixed(1):'暂无';
+html+='<p>'+v.time+'｜'+v.name+'｜平均评分：'+n+'</p>';
+});
+html+='<button onclick="showPickHistory()">返回历史记录</button></div>';
+document.getElementById('content').innerHTML=html;
 }
 function showPickHistoryDetail(index){
 const box=document.getElementById('content');
