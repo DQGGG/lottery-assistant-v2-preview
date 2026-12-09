@@ -94,7 +94,7 @@ const hot=rank(red).slice(0,10);
 const cold=rank(red).slice(-10).reverse();
 const blueHot=rank(blue).slice(0,5);
 const fmt=a=>a.map(x=>x[0]+'号('+x[1]+'次)').join('、');
-box.innerHTML='<div class="panel"><h3>'+name+'历史数据分析</h3><p>统计期数：'+data.length+'期</p><p>最新期号：'+p.latestIssue+'</p><h4>红球热号 TOP10</h4><p>'+fmt(hot)+'</p><h4>红球冷号 TOP10</h4><p>'+fmt(cold)+'</p>'<h4>蓝球热号 TOP5</h4><p>'+fmt(blueHot)+'</p>'+missHtml<button onclick="analyzeLottery(\''+name+'\')">重新统计</button> <button onclick="go(\'分析\',document.querySelectorAll(\'nav button\')[2])">返回分析中心</button></div>';
+box.innerHTML='<div class="panel"><h3>'+name+'历史数据分析</h3><p>统计期数：'+data.length+'期</p><p>最新期号：'+p.latestIssue+'</p><h4>红球热号 TOP10</h4><p>'+fmt(hot)+'</p><h4>红球冷号 TOP10</h4><p>'+fmt(cold)+'</p><h4>蓝球热号 TOP5</h4><p>'+fmt(blueHot)+'</p>'+missHtml+'<button onclick="analyzeLottery(\''+name+'\')">重新统计</button> <button onclick="go(\'分析\',document.querySelectorAll(\'nav button\')[2])">返回分析中心</button></div>';
 }catch(e){
 box.innerHTML='<div class="panel"><h3>'+name+'数据分析</h3><p>'+e.message+'</p><button onclick="analyzeLottery(\''+name+'\')">重试</button></div>';
 }
