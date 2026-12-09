@@ -43,7 +43,9 @@ button{cursor:pointer}
 <button onclick="go('我的',this)">我的</button>
 </nav>
 <script>
+let currentPage='首页';
 function go(name,btn){
+currentPage=name;
 document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
 btn.classList.add('active');
 let html={
@@ -54,6 +56,7 @@ let html={
 '我的':'<h3>个人中心</h3><p>购买管理、数据管理、系统设置</p>'
 };
 document.getElementById('content').innerHTML='<div class="panel">'+html[name]+'</div>';
+if(name==='首页')loadLotteryData();
 }
   let hasLoadedLotteryData=false;
   async function loadLotteryData(){
@@ -80,6 +83,7 @@ document.getElementById('content').innerHTML='<div class="panel">'+html[name]+'<
       const blues=Array.isArray(d.blue)?d.blue.join('、'):d.blue;
       html+='<div class="panel"><h3>'+name+'</h3><p>最新期号：'+d.code+'</p><p>开奖日期：'+d.date+'</p><p>红球：'+reds+'</p><p>蓝球：'+blues+'</p></div>';
     }
+    if(currentPage!=='首页'){hasLoadedLotteryData=true;return;}
     box.innerHTML=html+'<div class="panel"><h3>数据状态</h3><p>'+updateTimes.join('</p><p>')+'</p><p>最近检查时间：'+new Date().toLocaleString()+'</p><button onclick="loadLotteryData()">手动刷新</button></div>';
     hasLoadedLotteryData=true;
   }catch(e){
