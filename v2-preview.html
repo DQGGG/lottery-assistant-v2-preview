@@ -113,7 +113,8 @@ return red.map(pad).join('、')+' + '+blue.map(pad).join('、');
 function savePurchase(){
 const name=document.getElementById('buyName').value;
 const issue=document.getElementById('buyIssue').value.trim();
-const numbers=document.getElementById('buyNumbers').value.trim();
+const numbers=getPurchaseNumbers();
+if(!numbers)return;
 const amount=Number(document.getElementById('buyAmount').value);
 if(!issue||!numbers||!Number.isFinite(amount)||amount<=0){
 alert('请完整填写期号、投注号码和有效金额');
