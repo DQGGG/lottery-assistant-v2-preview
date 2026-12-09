@@ -143,12 +143,21 @@ const x=h[index];
 if(!x)return alert('没有找到这条购买记录');
 document.getElementById('content').innerHTML=
 '<div class="panel"><h3>修改购买记录</h3>'+
-'<p>彩种：</p><select id="buyName"><option '+(x.name==='双色球'?'selected':'')+'>双色球</option><option '+(x.name==='大乐透'?'selected':'')+'>大乐透</option></select>'+
+'<p>彩种：</p><select id="buyName" onchange="renderPurchaseNumberInputs()"><option '+(x.name==='双色球'?'selected':'')+'>双色球</option><option '+(x.name==='大乐透'?'selected':'')+'>大乐透</option></select>'+
 '<p>期号：</p><input id="buyIssue" value="'+x.issue+'">'+
-'<p>投注号码：</p><textarea id="buyNumbers">'+x.numbers+'</textarea>'+
+'<div id="numberInputs"></div>'+
 '<p>购买金额（元）：</p><input id="buyAmount" type="number" min="0.01" step="0.01" value="'+x.amount+'">'+
-'<p><button onclick="updatePurchase('+index+')">保存修改</button></p>'+
+'<p><button type="button" onclick="updatePurchase('+index+')">保存修改</button></p>'+
 '<button onclick="showPurchaseManager()">取消返回</button></div>';
+renderPurchaseNumberInputs();
+const nums=(x.numbers.match(/\d+/g)||[]).map(Number);
+const ssq=x.name==='双色球';
+for(let i=0;i<(ssq?6:5);i++){
+if(nums[i])document.getElementById('red'+i).value=nums[i];
+}
+for(let i=0;i<(ssq?1:2);i++){
+if(nums[(ssq?6:5)+i])document.getElementById('blue'+i).value=nums[(ssq?6:5)+i];
+}
 }
 function updatePurchase(index){
 const name=document.getElementById('buyName').value;
