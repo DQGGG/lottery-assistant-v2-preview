@@ -98,7 +98,7 @@ let html='<div class="panel"><h3>'+v.name+'历史评分详情</h3><p>生成时�
 v.picks.forEach((x,j)=>{
 html+='<div class="panel"><h4>第'+(j+1)+'组｜综合评分：'+x.total+'/100</h4>';
 html+='<p>红球：'+x.red.join('、')+'</p><p>蓝球：'+x.blue.join('、')+'</p>';
-if(x.scores)html+=x.scores.map(s=>'<p>'+s[0]+'：'+s[1]+'/20</p>').join('')+radarHtml(x.scores);
+if(x.scores)html+=x.scores.map(s=>'<p>'+s[0]+'：'+s[1]+'/20</p>').join('');
 else html+='<p>这组记录没有评分明细</p>';
 html+='</div>';
 });
