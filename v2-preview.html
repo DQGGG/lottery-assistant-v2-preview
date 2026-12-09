@@ -72,7 +72,10 @@ function startSmartPick(name){
 const box=document.getElementById('content');
 box.innerHTML='<div class="panel"><h3>'+name+'智能选号</h3><p>综合评分系统准备就绪</p><button onclick="generateSmartPicks(\''+name+'\')">生成5组智能号码</button><button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
 }
-
+function showPickHistory(){
+const box=document.getElementById('content');
+box.innerHTML='<div class="panel"><h3>智能选号历史记录</h3><p>历史记录功能正在建设中</p><button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
+}
 async function generateSmartPicks(name){
 const box=document.getElementById('content');
 box.innerHTML='<div class="panel"><h3>'+name+'智能选号</h3><p>正在读取历史数据并计算综合评分……</p></div>';
