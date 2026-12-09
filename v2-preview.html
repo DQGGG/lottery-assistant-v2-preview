@@ -50,13 +50,29 @@ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'))
 btn.classList.add('active');
 let html={
 '首页':'<h3>首页仪表盘</h3><p>双色球与大乐透最新开奖</p><p>历史统计与快捷功能</p>',
-'彩种':'<h3>彩种中心</h3><p>双色球</p><p>大乐透</p>',
+'彩种':'<h3>彩种中心</h3><p>选择要查看的彩种：</p><button onclick="showLottery(\'双色球\')">双色球</button> <button onclick="showLottery(\'大乐透\')">大乐透</button>',
 '分析':'<h3>数据分析</h3><p>热号、冷号、遗漏、走势分析</p>',
 '选号':'<h3>智能选号</h3><p>综合型、均衡型、热号型、随机型</p>',
 '我的':'<h3>个人中心</h3><p>购买管理、数据管理、系统设置</p>'
 };
 document.getElementById('content').innerHTML='<div class="panel">'+html[name]+'</div>';
 if(name==='首页')loadLotteryData();
+}
+  async function showLottery(name){
+const box=document.getElementById('content');
+const file=name==='双色球'?'draws.json':'dlt-draws.json';
+box.innerHTML='<div class="panel"><h3>'+name+'</h3><p>正在读取最新数据……</p></div>';
+try{
+const res=await fetch('https://dqggg.github.io/ssq-number-assistant/data/'+file+'?t='+Date.now(),{cache:'no-store'});
+if(!res.ok)throw Error('数据读取失败');
+const p=await res.json();
+const d=p.data&&p.data[0];
+if(!d)throw Error('暂无开奖数据');
+const blue=Array.isArray(d.blue)?d.blue.join('、'):d.blue;
+box.innerHTML='<div class="panel"><h3>'+name+'最新开奖</h3><p>最新期号：'+d.code+'</p><p>开奖日期：'+d.date+'</p><p>红球：'+d.red.join('、')+'</p><p>蓝球：'+blue+'</p><p>更新时间：'+(p.updatedAt||'暂无')+'</p><button onclick="showLottery(\''+name+'\')">刷新数据</button> <button onclick="go(\'彩种\',document.querySelectorAll(\'nav button\')[1])">返回彩种中心</button></div>';
+}catch(e){
+box.innerHTML='<div class="panel"><h3>'+name+'</h3><p>'+e.message+'</p><button onclick="showLottery(\''+name+'\')">重试</button></div>';
+}
 }
   let hasLoadedLotteryData=false;
   async function loadLotteryData(){
