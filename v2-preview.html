@@ -485,11 +485,7 @@ html+='<button onclick="checkAllPurchases()">自动核对中奖结果</button>';
 html+='<p>累计购买记录：'+h.length+'笔</p>';
 html+='<p>累计投注金额：'+total.toFixed(2)+'元</p>';
 html+='<p>累计中奖金额：'+winTotal.toFixed(2)+'元</p>';
-html+='<h4>累计中奖金额明细</h4>';
-if(!h.length)html+='<p>暂无购买记录</p>';
-h.forEach((x,i)=>{
-html+='<p>'+(i+1)+'、'+x.name+'｜期号：'+x.issue+'｜中奖状态：'+(x.winStatus||'待确认')+'｜奖级：'+(x.prizeLevel||'待开奖')+'｜奖金：'+(x.prizeStatus==='已确认'?Number(x.prizeAmount||0).toFixed(2)+'元':(x.prizeStatus||'待重新核对'))+'</p>';
-});
+html+='<button onclick="showPrizeDetails()">查看累计中奖明细</button>';
 html+='<button onclick="showAddPurchase()">新增购买记录</button>';
 html+='<button onclick="exportPurchaseHistory()">备份购买记录</button> ';
 html+='<button onclick="document.getElementById(\'purchaseFile\').click()">恢复购买记录</button>';
@@ -510,6 +506,16 @@ html+='<button onclick="go(\'我的\',document.querySelectorAll(\'nav button\')[
 document.getElementById('content').innerHTML=html;
 }
 function startSmartPick(name){
+  function showPrizeDetails(){
+const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
+let html='<div class="panel"><h3>累计中奖明细</h3>';
+if(!h.length)html+='<p>暂无购买记录</p>';
+h.forEach((x,i)=>{
+html+='<p>'+(i+1)+'、'+x.name+'｜期号：'+x.issue+'｜中奖状态：'+(x.winStatus||'待确认')+'｜奖级：'+(x.prizeLevel||'待开奖')+'｜奖金：'+(x.prizeStatus==='已确认'?Number(x.prizeAmount||0).toFixed(2)+'元':(x.prizeStatus||'待重新核对'))+'</p>';
+});
+html+='<button onclick="showPurchaseManager()">返回购买管理中心</button></div>';
+document.getElementById('content').innerHTML=html;
+  }
 const box=document.getElementById('content');
 box.innerHTML='<div class="panel"><h3>'+name+'智能选号</h3><p>综合评分系统准备就绪</p><button onclick="generateSmartPicks(\''+name+'\')">生成5组智能号码</button><button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
 }
@@ -521,6 +527,7 @@ function showPickHistory(){
     '<div class="section-kicker">NUMBER HISTORY</div>'+
     '<h3>智能选号历史记录</h3>'+
     '<p>共保存 '+h.length+' 次选号记录</p>';
+  html+='<button onclick="saveHistorySelectedPicks()">保存已购买号码</button>';
 
   if(!h.length){
     html+='<p>暂无历史记录，生成号码后会自动保存在这里。</p>';
@@ -539,16 +546,14 @@ function showPickHistory(){
 (x.red||[]).map(n=>'<span class="ball">'+String(n).padStart(2,'0')+'</span>').join('')+
 (x.blue||[]).map(n=>'<span class="ball blue">'+String(n).padStart(2,'0')+'</span>').join('')+
 '</div>'+
-'<label><input type="checkbox" class="history-buy-check" data-history-index="'+i+'" data-pick-index="'+j+'"> 已购买</label></div>';
-
+'<label><input type="checkbox" class="history-buy-check" data-history-index="'+i+'" data-pick-index="'+j+'"'+(x.purchased?' checked disabled':'')+'> 已购买</label> '+
+'<label>金额：<input type="number" id="historyPurchaseAmount-'+i+'-'+j+'" value="2" min="0.01" step="0.01" style="width:76px"></label></div>';
     });
 
     html+='<button onclick="deletePickHistory('+i+')">删除这条记录</button>'+
       '</div>';
   });
 
-  html+='<p>每组购买金额（元）：<input type="number" id="historyPurchaseAmount" value="2" min="0.01" step="0.01"></p>'+
-'<button onclick="saveHistorySelectedPicks()">保存已购买号码</button>'+
 '<button onclick="clearPickHistory()">清空全部历史记录</button>'+
     '<button onclick="exportPickHistory()">备份历史记录</button>'+
     '<button onclick="document.getElementById(\'pickHistoryFile\').click()">恢复历史记录</button>'+
@@ -780,12 +785,11 @@ box.innerHTML='<div class="panel"><h3>'+name+'智能选号综合评分</h3>'+
 '<p>基于'+data.length+'期历史数据｜生成'+picks.length+'组候选号码</p>'+
 '<p>自动购买期号：'+nextIssue+'</p>'+
 picks.map((x,i)=>'<div class="panel lottery-card">'+
-'<h4>第'+(i+1)+'组｜综合评分：'+x.total+'/100</h4>'+
+'<h4>第'+(i+1)+'组</h4>'+
 '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;">'+
 ballHtml(x.red,'red')+ballHtml(x.blue,'blue')+
 '</div>'+
-x.scores.map(s=>'<p>'+s[0]+'：'+s[1]+'/20</p>').join('')+
-radarHtml(x.scores)+'</div>').join('')+
+'</div>').join('')+
 '<p>说明：评分仅反映历史特征匹配程度，不代表中奖概率或未来开奖结果。</p>'+
 '<button onclick="generateSmartPicks(\''+name+'\')">重新生成</button> '+
 '<button onclick="startSmartPick(\''+name+'\')">返回</button></div>';
@@ -802,10 +806,16 @@ if(!checks.length){
 alert('请先勾选已购买的历史号码');
 return;
 }
-const amount=Number(document.getElementById('historyPurchaseAmount')?.value);
+const amounts=new Map();
+for(const check of checks){
+const i=Number(check.dataset.historyIndex);
+const j=Number(check.dataset.pickIndex);
+const amount=Number(document.getElementById('historyPurchaseAmount-'+i+'-'+j)?.value);
 if(!Number.isFinite(amount)||amount<=0){
-alert('请输入正确的购买金额');
+alert('请检查第 '+(j+1)+' 组的购买金额');
 return;
+}
+amounts.set(check,amount);
 }
 const history=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
 const purchases=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
@@ -825,7 +835,7 @@ purchases.unshift({
 name:record.name,
 issue:record.issue,
 numbers:x.red.map(pad).join('、')+' + '+x.blue.map(pad).join('、'),
-amount:amount,
+amount:amounts.get(check),
 drawStatus:'待开奖',
 winStatus:'待确认',
 prizeLevel:'待开奖',
