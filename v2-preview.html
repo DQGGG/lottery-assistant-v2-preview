@@ -956,7 +956,7 @@ const hot=rank(red).slice(0,10);
 const cold=rank(red).slice(-10).reverse();
 const blueHot=rank(blue).slice(0,5);
 const fmt=a=>a.map(x=>x[0]+'号('+x[1]+'次)').join('、');
-const menuHtml='<div id="analysis-menu" class="panel"><h3>'+name+'分析中心</h3><button onclick="showAnalysisSection(\'hot\')">热号冷号分析</button> <button onclick="showAnalysisSection(\'miss\')">当前遗漏分析</button> <button onclick="showAnalysisSection(\'trend\')">近30期走势图</button> <button onclick="showAnalysisSection(\'parity\')">奇偶比例分析</button> <button onclick="showAnalysisSection(\'size\')">大小比例分析</button> <button onclick="showAnalysisSection(\'consecutive\')">连号统计分析</button></div>';
+const menuHtml='<div id="analysis-menu" class="panel"><h3>'+name+'分析中心</h3><button onclick="showAnalysisSection(\'hot\')">热号冷号分析</button> <button onclick="showAnalysisSection(\'miss\')">当前遗漏分析</button> <button onclick="showAnalysisSection(\'trend\')">近30期走势图</button> <button onclick="showAnalysisSection(\'parity\')">奇偶比例分析</button> <button onclick="showAnalysisSection(\'size\')">大小比例分析</button> <button onclick="showAnalysisSection(\'consecutive\')">连号统计分析</button> <button onclick="showAdvancedStats(\''+name+'\',100)">高级统计分析</button></div>';
 const sectionHtml=(id,title,content)=>'<div id="analysis-'+id+'" class="analysis-section" style="display:none"><div class="panel"><h3>'+title+'</h3>'+content+'<button onclick="showAnalysisMenu()">返回分析菜单</button></div></div>';
 const hotHtml='<h4>红球热号 TOP10</h4><p>'+fmt(hot)+'</p><h4>红球冷号 TOP10</h4><p>'+fmt(cold)+'</p><h4>蓝球热号 TOP5</h4><p>'+fmt(blueHot)+'</p>';
 const sectionsHtml=sectionHtml('hot','热号冷号分析',hotHtml)+sectionHtml('miss','当前遗漏分析',missHtml)+sectionHtml('trend','近30期走势图',fullTrendHtml)+sectionHtml('parity','奇偶比例分析',parityHtml)+sectionHtml('size','大小比例分析',sizeHtml)+sectionHtml('consecutive','连号统计分析',consecutiveHtml);
@@ -965,6 +965,75 @@ box.innerHTML='<div class="panel"><p>统计期数：'+data.length+'期</p><p>最
 box.innerHTML='<div class="panel"><h3>'+name+'数据分析</h3><p>'+e.message+'</p><button onclick="analyzeLottery(\''+name+'\')">重试</button></div>';
 }
 }
+  async function showAdvancedStats(name,limit=100){
+const box=document.getElementById('content');
+box.innerHTML='<div class="panel"><h3>'+name+'高级统计</h3><p>正在计算历史数据……</p></div>';
+try{
+const file=name==='双色球'?'draws.json':'dlt-draws.json';
+const res=await fetch('https://dqggg.github.io/ssq-number-assistant/data/'+file+'?t='+Date.now(),{cache:'no-store'});
+if(!res.ok)throw Error('历史数据读取失败');
+const p=await res.json();
+const data=p.data||[];
+if(!data.length)throw Error('暂无历史数据');
+
+const count=Math.min(Number(limit)||100,data.length);
+const recent=data.slice(0,count);
+const maxA=name==='双色球'?33:35;
+const maxB=name==='双色球'?16:12;
+const redCount=name==='双色球'?6:5;
+const red={},blue={};
+for(let n=1;n<=maxA;n++)red[n]=0;
+for(let n=1;n<=maxB;n++)blue[n]=0;
+
+recent.forEach(d=>{
+(d.red||[]).forEach(n=>red[n]++);
+(Array.isArray(d.blue)?d.blue:[d.blue]).forEach(n=>{if(n)blue[n]++;});
+});
+
+const sums=recent.map(d=>(d.red||[]).reduce((a,b)=>a+b,0));
+const spans=recent.map(d=>Math.max(...d.red)-Math.min(...d.red));
+const avg=a=>(a.reduce((s,n)=>s+n,0)/a.length).toFixed(1);
+const odd=recent.reduce((s,d)=>s+(d.red||[]).filter(n=>n%2).length,0);
+const even=count*redCount-odd;
+const third=Math.floor(maxA/3);
+const zones=[0,0,0];
+recent.forEach(d=>(d.red||[]).forEach(n=>{
+zones[n<=third?0:n<=third*2?1:2]++;
+}));
+
+const bars=(obj,color)=>{
+const max=Math.max(1,...Object.values(obj));
+return Object.entries(obj).map(([n,v])=>
+'<div style="display:flex;align-items:center;gap:7px;margin:5px 0;font-size:12px">'+
+'<span style="width:25px">'+String(n).padStart(2,'0')+'</span>'+
+'<div style="height:9px;width:'+Math.max(2,v/max*100)+'%;max-width:220px;background:'+color+';border-radius:8px"></div>'+
+'<span>'+v+'</span></div>'
+).join('');
+};
+
+let html='<div class="panel"><h3>'+name+'高级统计分析</h3>'+
+'<p>统计范围：'+count+'期｜最新期号：'+data[0].code+'</p>'+
+'<button onclick="showAdvancedStats(\''+name+'\',30)">近30期</button>'+
+'<button onclick="showAdvancedStats(\''+name+'\',100)">近100期</button>'+
+'<button onclick="showAdvancedStats(\''+name+'\',999999)">全部历史</button></div>';
+
+html+='<div class="panel"><h3>号码结构统计</h3>'+
+'<p>平均和值：'+avg(sums)+'</p>'+
+'<p>平均跨度：'+avg(spans)+'</p>'+
+'<p>奇数：'+odd+'个｜偶数：'+even+'个</p>'+
+'<p>第一区：'+zones[0]+'个｜第二区：'+zones[1]+'个｜第三区：'+zones[2]+'个</p></div>';
+
+html+='<div class="panel"><h3>红球出现频率</h3>'+bars(red,'#bd4350')+'</div>';
+html+='<div class="panel"><h3>蓝球出现频率</h3>'+bars(blue,'#347ac1')+'</div>';
+html+='<div class="panel"><p>说明：统计反映历史数据分布，不代表未来开奖概率。</p>'+
+'<button onclick="analyzeLottery(\''+name+'\')">返回分析中心</button></div>';
+
+box.innerHTML=html;
+}catch(e){
+box.innerHTML='<div class="panel"><h3>高级统计失败</h3><p>'+e.message+'</p>'+
+'<button onclick="analyzeLottery(\''+name+'\')">返回</button></div>';
+}
+  }
   async function showLottery(name){
 const box=document.getElementById('content');
 const file=name==='双色球'?'draws.json':'dlt-draws.json';
