@@ -538,7 +538,8 @@ function showPickHistory(){
 '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;">'+
 (x.red||[]).map(n=>'<span class="ball">'+String(n).padStart(2,'0')+'</span>').join('')+
 (x.blue||[]).map(n=>'<span class="ball blue">'+String(n).padStart(2,'0')+'</span>').join('')+
-'</div></div>';
+'</div>'+
+'<label><input type="checkbox" class="history-buy-check" data-history-index="'+i+'" data-pick-index="'+j+'"> 已购买</label></div>';
 
     });
 
@@ -546,7 +547,9 @@ function showPickHistory(){
       '</div>';
   });
 
-  html+='<button onclick="clearPickHistory()">清空全部历史记录</button>'+
+  html+='<p>每组购买金额（元）：<input type="number" id="historyPurchaseAmount" value="2" min="0.01" step="0.01"></p>'+
+'<button onclick="saveHistorySelectedPicks()">保存已购买号码</button>'+
+'<button onclick="clearPickHistory()">清空全部历史记录</button>'+
     '<button onclick="exportPickHistory()">备份历史记录</button>'+
     '<button onclick="document.getElementById(\'pickHistoryFile\').click()">恢复历史记录</button>'+
     '<input type="file" id="pickHistoryFile" accept=".json,application/json" style="display:none" onchange="importPickHistory(this)">'+
@@ -765,6 +768,7 @@ window.currentGeneratedIssue=nextIssue;
 const history=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
 history.unshift({
 name:name,
+issue:nextIssue,
 time:new Date().toLocaleString(),
 picks:picks
 });
@@ -775,17 +779,14 @@ const ballHtml=(nums,cls)=>nums.map(n=>'<span class="ball '+cls+'">'+String(n).p
 box.innerHTML='<div class="panel"><h3>'+name+'智能选号综合评分</h3>'+
 '<p>基于'+data.length+'期历史数据｜生成'+picks.length+'组候选号码</p>'+
 '<p>自动购买期号：'+nextIssue+'</p>'+
-'<p>每组金额（元）：<input type="number" id="pickPurchaseAmount" value="2" min="0.01" step="0.01"></p>'+
 picks.map((x,i)=>'<div class="panel lottery-card">'+
 '<h4>第'+(i+1)+'组｜综合评分：'+x.total+'/100</h4>'+
 '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;">'+
 ballHtml(x.red,'red')+ballHtml(x.blue,'blue')+
 '</div>'+
-'<label><input type="checkbox" class="buy-pick-check" data-index="'+i+'"> 已购买</label>'+
 x.scores.map(s=>'<p>'+s[0]+'：'+s[1]+'/20</p>').join('')+
 radarHtml(x.scores)+'</div>').join('')+
 '<p>说明：评分仅反映历史特征匹配程度，不代表中奖概率或未来开奖结果。</p>'+
-'<button onclick="saveSelectedPicks(\''+name+'\',\''+nextIssue+'\')">保存已购买号码</button> '+
 '<button onclick="generateSmartPicks(\''+name+'\')">重新生成</button> '+
 '<button onclick="startSmartPick(\''+name+'\')">返回</button></div>';
 
