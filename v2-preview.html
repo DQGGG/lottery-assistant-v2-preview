@@ -994,7 +994,7 @@ const sums=recent.map(d=>(d.red||[]).reduce((a,b)=>a+b,0));
 const spans=recent.map(d=>Math.max(...d.red)-Math.min(...d.red));
 const avg=a=>(a.reduce((s,n)=>s+n,0)/a.length).toFixed(1);
 const odd=recent.reduce((s,d)=>s+(d.red||[]).filter(n=>n%2).length,0);
-const even=count*redCount-odd;
+const even=recent.reduce((s,d)=>s+(d.red||[]).filter(n=>n%2===0).length,0);
 const third=Math.floor(maxA/3);
 const zones=[0,0,0];
 recent.forEach(d=>(d.red||[]).forEach(n=>{
