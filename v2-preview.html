@@ -796,7 +796,54 @@ radarHtml(x.scores)+'</div>').join('')+
 box.innerHTML='<div class="panel"><h3>智能选号失败</h3><p>'+e.message+'</p><button onclick="startSmartPick(\''+name+'\')">返回</button></div>';
 }
 }
-
+function saveHistorySelectedPicks(){
+const checks=document.querySelectorAll('.history-buy-check:checked');
+if(!checks.length){
+alert('请先勾选已购买的历史号码');
+return;
+}
+const amount=Number(document.getElementById('historyPurchaseAmount')?.value);
+if(!Number.isFinite(amount)||amount<=0){
+alert('请输入正确的购买金额');
+return;
+}
+const history=JSON.parse(localStorage.getItem('smartPickHistory')||'[]');
+const purchases=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
+let saved=0;
+let skipped=0;
+checks.forEach(check=>{
+const i=Number(check.dataset.historyIndex);
+const j=Number(check.dataset.pickIndex);
+const record=history[i];
+const x=record?.picks?.[j];
+if(!record||!x||!record.issue||x.purchased){
+skipped++;
+return;
+}
+const pad=n=>String(n).padStart(2,'0');
+purchases.unshift({
+name:record.name,
+issue:record.issue,
+numbers:x.red.map(pad).join('、')+' + '+x.blue.map(pad).join('、'),
+amount:amount,
+drawStatus:'待开奖',
+winStatus:'待确认',
+prizeLevel:'待开奖',
+prizeAmount:0,
+time:new Date().toLocaleString()
+});
+x.purchased=true;
+saved++;
+});
+if(!saved){
+alert('没有可保存的号码。旧历史记录可能没有期号，或号码已经购买过。');
+return;
+}
+localStorage.setItem('purchaseHistory',JSON.stringify(purchases));
+localStorage.setItem('smartPickHistory',JSON.stringify(history));
+alert('成功保存 '+saved+' 组购买号码！'+(skipped?'另有 '+skipped+' 组无法保存。':''));
+showPurchaseManager();
+}
 function saveSelectedPicks(name,issue){
 const checks=document.querySelectorAll('.buy-pick-check:checked');
 if(!checks.length){
