@@ -505,8 +505,7 @@ html+='<button onclick="deletePurchase('+i+')">删除记录</button></div>';
 html+='<button onclick="go(\'我的\',document.querySelectorAll(\'nav button\')[4])">返回个人中心</button></div>';
 document.getElementById('content').innerHTML=html;
 }
-function startSmartPick(name){
-  function showPrizeDetails(){
+function showPrizeDetails(){
 const h=JSON.parse(localStorage.getItem('purchaseHistory')||'[]');
 let html='<div class="panel"><h3>累计中奖明细</h3>';
 if(!h.length)html+='<p>暂无购买记录</p>';
@@ -515,7 +514,8 @@ html+='<p>'+(i+1)+'、'+x.name+'｜期号：'+x.issue+'｜中奖状态：'+(x.wi
 });
 html+='<button onclick="showPurchaseManager()">返回购买管理中心</button></div>';
 document.getElementById('content').innerHTML=html;
-  }
+}
+function startSmartPick(name){
 const box=document.getElementById('content');
 box.innerHTML='<div class="panel"><h3>'+name+'智能选号</h3><p>综合评分系统准备就绪</p><button onclick="generateSmartPicks(\''+name+'\')">生成5组智能号码</button><button onclick="go(\'选号\',document.querySelectorAll(\'nav button\')[3])">返回选号中心</button></div>';
 }
